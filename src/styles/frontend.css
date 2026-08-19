@@ -76,7 +76,16 @@
 	--popkit-on-surface: CanvasText;
 	--popkit-muted: CanvasText;
 	--popkit-border: CanvasText;
-	--popkit-border-width: 0;
+
+	/*
+	 * `0px`, not `0`. Both are legal border widths and the rendering is identical,
+	 * but this token is also read inside a `calc()` — see the close button's floor
+	 * on `.popkit-popup__container`. There, unitless zero is a `<number>`, adding
+	 * a number to a length is invalid, and the whole declaration would be dropped
+	 * at computed-value time: the floor would silently become `auto` for exactly
+	 * the borderless popups it was written to protect. A unit here is load-bearing.
+	 */
+	--popkit-border-width: 0px;
 	--popkit-focus: CanvasText;
 
 	/*
@@ -214,6 +223,56 @@ dialog.popkit-popup--no-overlay::backdrop {
 	inset-block-start: 0;
 }
 
+/*
+ * A top bar sits below the WordPress toolbar rather than on top of it.
+ *
+ * Two separate things go wrong without this, and the second is the one that
+ * only a logged-in visitor ever sees — which is to say, the site owner testing
+ * their own popup.
+ *
+ * `#wpadminbar` is `position: fixed; top: 0` at `z-index: 99999`
+ * (`wp-includes/css/admin-bar.css`). This bar is fixed at the same edge with
+ * `--popkit-z-index: 999999`, so it painted straight over the toolbar: the
+ * account menu, the site switcher and every link in it became invisible and
+ * unclickable for as long as the popup was open.
+ *
+ * And core reserves the toolbar's strip with
+ * `html { margin-top: 32px !important }` (`wp-includes/admin-bar.php`), which is
+ * a *margin* on the root. `src/frontend/reflow.js` reserves the bar's own height
+ * as *padding* on the same element, precisely so the two do not fight — but they
+ * only add up correctly if the bar is actually below the toolbar. Pinned at
+ * `0` it occupies 0…H while the content it pushed starts at 32+H, leaving a
+ * 32px band of empty page between them.
+ *
+ * The offsets and the breakpoint are core's own, from `admin-bar.php`: 32px, and
+ * 46px below 782px where the toolbar grows. `.admin-bar` is the class
+ * `body_class()` adds (`wp-includes/post-template.php`), so a theme that does
+ * not call it falls back to the previous behavior rather than to something new.
+ *
+ * The offset applies below 600px too, where core switches `#wpadminbar` to
+ * `position: absolute` and lets it scroll away. That looks like a case for
+ * dropping the offset, and it is not: `admin-bar.php` has **no** 600px
+ * breakpoint, so `html { margin-top: 46px !important }` keeps holding that band
+ * open in the document whatever the toolbar is doing. Remove the offset and the
+ * bar sits at viewport 0 — over the toolbar at rest, with pushed content still
+ * starting at 46+H and a 46px gap below the bar. Keeping it is correct at rest
+ * and leaves one cosmetic residual: once scrolled past 46px the absolute toolbar
+ * is gone and a strip of page shows above the bar. The toolbar changes
+ * positioning *scheme* across that breakpoint while the bar stays fixed, so no
+ * single value is right in both scroll states, and reading scroll position every
+ * frame is machinery this frontend deliberately does without.
+ */
+.admin-bar .popkit-popup--banner[data-popkit-position="top"] {
+	inset-block-start: 32px;
+}
+
+@media screen and (max-width: 782px) {
+
+	.admin-bar .popkit-popup--banner[data-popkit-position="top"] {
+		inset-block-start: 46px;
+	}
+}
+
 .popkit-popup--banner[data-popkit-position="bottom"] {
 	inset-block-end: 0;
 }
@@ -246,18 +305,46 @@ dialog.popkit-popup--no-overlay::backdrop {
  * hit area rather than its icon, because the hit area is the part that has to
  * be 44px wide and the part a visitor aims at.
  *
- * `min-height: 0` is what lets the panel shrink. A flex item's automatic minimum
+ * `min-height` is what lets the panel shrink. A flex item's automatic minimum
  * size is its content's height, which would hold the container open at its full
  * content height and push the overflow straight back out of the root that was
- * just bounded. Zeroing it hands the clamp to the root — the dialog's
- * `max-height`, or the banner's — and the container follows it down.
+ * just bounded. Declaring one at all is what disables that, and hands the clamp
+ * to the root — the dialog's `max-height`, or the banner's — so the container
+ * follows it down.
+ *
+ * The floor is the close button rather than zero, and that is not a detail. The
+ * button is `position: absolute`, so it contributes nothing to this element's
+ * height — and with `--popkit-spacing` at `0` there is nothing else holding the
+ * panel open either. A one-line notification bar then renders about 25px tall
+ * with a 44px button hanging out of the bottom of it; pinned to the bottom of
+ * the viewport, roughly 19px of the hit area is simply off-screen. The close
+ * button is the one affordance `docs/CLAUDE.md` says can never be unreachable,
+ * so the panel is not allowed to be shorter than it.
+ *
+ * `max()` on `padding-inline-end` above solves the same problem on the other
+ * axis, and only that axis — it reserves the button's *column* so text cannot
+ * run underneath it. It says nothing about the panel's height, which is what
+ * made "spacing: none" look safe when it was not.
+ *
+ * The border is added back because the two boxes are not the same box. Under
+ * `box-sizing: border-box` a `min-height` describes the *border* box, while the
+ * absolutely positioned button resolves against the *padding* box — so a floor
+ * of exactly `--popkit-close-size` leaves the padding box short by the border on
+ * each side, and a button pinned to its top edge hangs one border-width below a
+ * bordered panel. At `thick` that measured 804px in an 800px viewport.
+ *
+ * That `calc()` is why `--popkit-border-width` is declared `0px` and never `0`:
+ * a unitless zero is a `<number>`, adding one to a length is invalid, and this
+ * declaration would be discarded outright — reinstating the off-screen button
+ * for every popup *without* a border. `tests/js/no-unitless-zero-invariant.test.js`
+ * holds the units in place.
  */
 .popkit-popup__container {
 	position: relative;
 	display: flex;
 	box-sizing: border-box;
 	flex-direction: column;
-	min-height: 0;
+	min-height: calc(var(--popkit-close-size) + 2 * var(--popkit-border-width));
 	padding: var(--popkit-spacing);
 	padding-inline-end: max(var(--popkit-spacing), var(--popkit-close-size));
 	border: var(--popkit-border-width) solid var(--popkit-border);
@@ -474,8 +561,10 @@ dialog.popkit-popup--no-overlay::backdrop {
  * and the close button through the same declarations a theme does, instead of
  * needing a parallel set of rules that would drift.
  */
+
+/* `0px` rather than `0` — see the token's definition in `:root`. */
 .popkit-popup[data-popkit-border-width="none"] {
-	--popkit-border-width: 0;
+	--popkit-border-width: 0px;
 }
 
 .popkit-popup[data-popkit-border-width="thin"] {
@@ -491,7 +580,7 @@ dialog.popkit-popup--no-overlay::backdrop {
 }
 
 .popkit-popup[data-popkit-radius="none"] {
-	--popkit-radius: 0;
+	--popkit-radius: 0px;
 }
 
 .popkit-popup[data-popkit-radius="small"] {
@@ -543,5 +632,47 @@ dialog.popkit-popup--no-overlay::backdrop {
 
 .popkit-popup[data-popkit-font-size="large"] {
 	--popkit-font-size: 1.125rem;
+}
+
+/*
+ * Inner spacing.
+ *
+ * Overrides `--popkit-spacing`, which `.popkit-popup__container` already uses
+ * for its padding, so a step here needs no new declaration anywhere — the
+ * container reads the token it always read.
+ *
+ * `rem` for the same reason as the type scale: a visitor who has enlarged their
+ * base font size gets proportionally more breathing room, rather than the same
+ * fixed gap around text that is now too big for it.
+ *
+ * `none` really is zero, and it is safe to offer because the close button's
+ * column is reserved by `max(var(--popkit-spacing), var(--popkit-close-size))`
+ * rather than by the padding itself. At zero the text still stops short of the
+ * button; only the other three sides close up. Reserving that column with plain
+ * padding would have made this step the one that lets a long first line run
+ * underneath the close control.
+ */
+.popkit-popup[data-popkit-padding="none"] {
+	--popkit-spacing: 0rem;
+}
+
+.popkit-popup[data-popkit-padding="x_small"] {
+	--popkit-spacing: 0.5rem;
+}
+
+.popkit-popup[data-popkit-padding="small"] {
+	--popkit-spacing: 1rem;
+}
+
+.popkit-popup[data-popkit-padding="medium"] {
+	--popkit-spacing: 1.5rem;
+}
+
+.popkit-popup[data-popkit-padding="large"] {
+	--popkit-spacing: 2rem;
+}
+
+.popkit-popup[data-popkit-padding="x_large"] {
+	--popkit-spacing: 3rem;
 }
 

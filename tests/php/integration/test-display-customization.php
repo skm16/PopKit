@@ -196,6 +196,176 @@ final class Test_Popkit_Display_Customization extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Inner spacing is a scale like the others, and reaches the spacing token.
+	 *
+	 * Asserted through the attribute rather than through CSS, because the
+	 * stylesheet is what turns `x_large` into a length and this layer's whole job
+	 * is to say which step was chosen. `none` is included deliberately: it is a
+	 * real choice rather than the absence of one, so it must emit an attribute
+	 * where `inherit` must not.
+	 *
+	 * @return void
+	 */
+	public function test_inner_spacing_becomes_a_data_attribute() {
+		$this->assertSame(
+			'x_large',
+			$this->root_attribute( $this->render( array( 'custom_padding' => 'x_large' ) ), 'data-popkit-padding' )
+		);
+
+		$this->assertSame(
+			'none',
+			$this->root_attribute( $this->render( array( 'custom_padding' => 'none' ) ), 'data-popkit-padding' ),
+			'Zero spacing is a choice an author made and has to be emitted. Treating it like `inherit` would silently give them the theme default instead.'
+		);
+
+		$this->assertNull(
+			$this->root_attribute( $this->render( array( 'custom_padding' => 'inherit' ) ), 'data-popkit-padding' ),
+			'`inherit` is the absence of an override and earns no attribute.'
+		);
+	}
+
+	/**
+	 * A bar pinned to an edge may ask the page to move out of its way.
+	 *
+	 * @return void
+	 */
+	public function test_a_bar_against_an_edge_can_push_the_page() {
+		foreach ( Meta::REFLOW_POSITIONS as $position ) {
+			$html = $this->render(
+				array(
+					'layout'   => 'banner',
+					'position' => $position,
+					'reflow'   => 'push',
+				)
+			);
+
+			$this->assertSame(
+				'push',
+				$this->root_attribute( $html, 'data-popkit-reflow' ),
+				sprintf( 'A banner at %s is against a viewport edge, so there is room to make.', $position )
+			);
+		}
+	}
+
+	/**
+	 * A bar that lies over the page carries no attribute at all.
+	 *
+	 * The runtime reads the attribute's absence as "overlay", so emitting
+	 * `data-popkit-reflow="overlay"` would be a second way to say the default —
+	 * and every popup saved before the field existed says it the first way.
+	 *
+	 * @return void
+	 */
+	public function test_an_overlay_bar_emits_nothing() {
+		$html = $this->render(
+			array(
+				'layout'   => 'banner',
+				'position' => 'top',
+				'reflow'   => 'overlay',
+			)
+		);
+
+		$this->assertNull( $this->root_attribute( $html, 'data-popkit-reflow' ) );
+	}
+
+	/**
+	 * A popup stored before the field existed renders as it always did.
+	 *
+	 * This is the case the other reflow tests cannot reach. They all go through
+	 * `Meta::sanitize_display()`, which always produces a `reflow` key — but
+	 * `get_post_meta()` returns what was *written*, and a popup saved by an
+	 * earlier popkit has an array with no such key in it. The renderer therefore
+	 * has to answer for a missing key without being handed a default first, which
+	 * is exactly the path an upgrade takes on every existing banner on a site.
+	 *
+	 * Built by unsetting the key rather than by writing out an old array by hand,
+	 * so this keeps testing the real shape as the rest of the display object
+	 * changes.
+	 *
+	 * @return void
+	 */
+	public function test_a_banner_saved_before_the_field_existed_still_lies_over_the_page() {
+		$display = Meta::default_display();
+
+		$display['layout']   = 'banner';
+		$display['position'] = 'top';
+
+		unset( $display['reflow'] );
+
+		$popup = get_post(
+			self::factory()->post->create(
+				array(
+					'post_type'    => Post_Type::POST_TYPE,
+					'post_status'  => 'publish',
+					'post_title'   => 'Legacy banner',
+					'post_content' => '<h2>Hello</h2>',
+				)
+			)
+		);
+
+		$this->assertArrayNotHasKey( 'reflow', $display, 'Fixture: the stored array must genuinely lack the key.' );
+		$this->assertNull(
+			$this->root_attribute( Renderer::render( $popup, $display ), 'data-popkit-reflow' ),
+			'A banner with no stored reflow lies over the page, which is what it did before the setting existed. Any other answer moves somebody’s layout on upgrade.'
+		);
+	}
+
+	/**
+	 * A modal cannot push the page, and the refusal happens in storage.
+	 *
+	 * A modal is over the document by definition. Storing `push` against one
+	 * would leave a setting that reads as active in the editor and does nothing
+	 * at all in the browser, which is the failure mode this resolution exists to
+	 * prevent — the same one `close_on_overlay_click` is forced off for.
+	 *
+	 * @return void
+	 */
+	public function test_a_modal_cannot_push_the_page() {
+		$display = Meta::sanitize_display(
+			array_merge(
+				Meta::default_display(),
+				array(
+					'layout'   => 'modal',
+					'position' => 'center',
+					'reflow'   => 'push',
+				)
+			)
+		);
+
+		$this->assertSame( 'overlay', $display['reflow'], 'A modal resolves to overlay however it was submitted.' );
+		$this->assertNull( $this->root_attribute( $this->render( array( 'reflow' => 'push' ) ), 'data-popkit-reflow' ) );
+	}
+
+	/**
+	 * A lower-third bar cannot push the page either.
+	 *
+	 * It floats two thirds of the way down the viewport with clear space above
+	 * and below, so there is no edge to reserve room at. Pushing would move the
+	 * document without uncovering anything.
+	 *
+	 * @return void
+	 */
+	public function test_a_lower_third_bar_cannot_push_the_page() {
+		$display = Meta::sanitize_display(
+			array_merge(
+				Meta::default_display(),
+				array(
+					'layout'   => 'banner',
+					'position' => 'lower_third',
+					'reflow'   => 'push',
+				)
+			)
+		);
+
+		$this->assertSame( 'overlay', $display['reflow'] );
+		$this->assertNotContains(
+			'lower_third',
+			Meta::REFLOW_POSITIONS,
+			'Fixture: this test is only meaningful while lower_third is not a pushable position.'
+		);
+	}
+
+	/**
 	 * Renders a popup with the given display overrides applied to the defaults.
 	 *
 	 * @param array<string, mixed> $display Display overrides.

@@ -58,6 +58,8 @@
  * @see docs/data-model.md
  */
 
+import { releaseRoom, reserveRoom } from './reflow.js';
+
 /**
  * Matches any element that closes the popup containing it.
  *
@@ -345,6 +347,16 @@ function finish( element ) {
 
 	state.teardown.forEach( ( remove ) => remove() );
 
+	/*
+	 * Before the element is hidden, and unconditionally. A bar that reserved room
+	 * on the document has to give it back on every path out of "open" — an
+	 * explicit close, an Escape, a removal from the DOM — and asking here rather
+	 * than at each of those call sites is what makes that true by construction.
+	 * `releaseRoom()` is a no-op for the popups that reserved nothing, which is
+	 * all of them except a pushing bar.
+	 */
+	releaseRoom( element );
+
 	if ( ! state.isModal ) {
 		element.hidden = true;
 	} else if ( element.open ) {
@@ -514,6 +526,15 @@ export function openPopup( element, options ) {
 		}
 	} else {
 		element.hidden = false;
+
+		/*
+		 * After the element is visible and before anything else runs. A hidden
+		 * element measures zero, so the reservation has to be taken once the bar
+		 * has a height — and taking it now, rather than after focus has moved,
+		 * means the page has already made room by the time the visitor is looking
+		 * at it.
+		 */
+		reserveRoom( element );
 	}
 
 	const state = {

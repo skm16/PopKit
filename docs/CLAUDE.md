@@ -243,7 +243,13 @@ Non-negotiable. This is the product differentiator, not a polish item.
   the editor warns when the popup would be announced as nothing useful.
 - Escape closes. This is native `<dialog>` behavior — do not `preventDefault` it.
 - Close control is a real `<button>`, minimum 44×44px hit area, with an
-  accessible name. Not a `<span>`, not an icon font, not a bare `×`.
+  accessible name. Not a `<span>`, not an icon font, not a bare `×`. The 44px is
+  the part of it that is *on screen*, not the part the box model claims: the
+  button is `position: absolute` and contributes nothing to the panel's height,
+  so a short enough panel leaves the bottom of a full-size hit area below the
+  viewport edge. `boundingBox()` reports 44px throughout, which is why every
+  assertion about this measures the button against the viewport and not against
+  itself.
 - Honor `prefers-reduced-motion: reduce` — animations become instant, not merely
   faster.
 - **Every popup has a visible close button. Always, in every layout, with no
@@ -326,6 +332,23 @@ CLIENT (varies by visitor)
   authoring surface (`src/editor/controls.js`, `Popkit\Classic_Fields`), and both
   render from the same schema. A control added to `Condition::FIELD_CONTROLS`
   needs a case in each, or it renders on one screen and silently not the other.
+- **Wording travels with the registration.** An enum field may declare
+  `enum_labels`, mapping each stored token to the text an editor shows for it;
+  `Condition::validate_enum_labels()` requires the map to cover the enum exactly,
+  in both directions, so a half-labelled select is a registration-time error
+  rather than one option reading as an identifier among sentences. A field that
+  declares none falls back to showing the token, which is what every enum did
+  before labels existed. Neither control map carries a table of labels for
+  conditions it did not define — that would be exactly the coupling the registry
+  exists to avoid.
+- Labels for the vocabulary **popkit itself** defines — layouts, themes, sizes,
+  positions, animations, appearance scales, frequency modes, timezones — live in
+  `Popkit\Vocabulary` and reach the block editor through the registry payload.
+  PHP owns them because the classic screen has no other way to read them, and
+  because two copies drifted the first time there were two: one screen said
+  "Inline banner" where the other said "Notification bar" for the same stored
+  value. `tests/php/unit/test-vocabulary.php` asserts every map covers its
+  constant exactly.
 - **Two authoring surfaces, exactly one mounted.** The block editor sidebar and
   the classic meta boxes write the same post meta, so both live would make a
   popup's settings depend on which screen saved last. `Popkit\Editor_Mode` is the

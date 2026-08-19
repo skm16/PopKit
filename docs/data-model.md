@@ -443,7 +443,8 @@ than intended.
   "position": "center",
   "overlay": true,
   "close_on_overlay_click": true,
-  "animation": "fade"
+  "animation": "fade",
+  "reflow": "overlay"
 }
 ```
 
@@ -456,11 +457,45 @@ than intended.
 | `overlay` | boolean — modal only, ignored for banner |
 | `close_on_overlay_click` | boolean — modal only, requires `overlay: true` |
 | `animation` | `none` \| `fade` \| `slide` — all become `none` under `prefers-reduced-motion` |
+| `reflow` | `overlay` \| `push` — banner only, and only at `top` or `bottom` |
 | `custom_background` `custom_text` `custom_accent` `custom_border_color` | hex color, or `""` to keep the theme's own |
 | `custom_border_width` | `inherit` \| `none` \| `thin` \| `medium` \| `thick` |
 | `custom_radius` | `inherit` \| `none` \| `small` \| `medium` \| `large` |
 | `custom_font` | `inherit` \| `system` \| `serif` \| `sans` \| `mono` |
 | `custom_font_size` | `inherit` \| `small` \| `medium` \| `large` |
+| `custom_padding` | `inherit` \| `none` \| `x_small` \| `small` \| `medium` \| `large` \| `x_large` |
+
+### `reflow` moves the page instead of covering it
+
+A banner is `position: fixed`, so by default it lies over whatever is beneath it.
+`reflow: "push"` asks for the opposite: room is reserved at the viewport edge the
+bar is pinned to, so the document starts below a top bar or ends above a bottom
+one and nothing is hidden.
+
+It is resolved against two siblings, and resolved *down*. `push` survives only
+when `layout` is `banner` **and** `position` is `top` or `bottom`; a modal is over
+the page by definition, and a `lower_third` bar floats clear of both edges with no
+edge to make room at. Anything else stores `overlay`, which is what every banner
+did before the field existed — so the fallback is the behavior an author already
+had rather than one that moves their layout for a reason the editor does not show.
+
+**The push happens in the browser, and it has to.** The distance is the bar's
+*rendered* height, which depends on the visitor's viewport, their font size, and
+how their browser wrapped the author's text. The server measures nothing and emits
+the same bytes to everybody; `src/frontend/reflow.js` reads the height once the
+bar is visible and writes padding onto the root element. Cache safety is
+untouched — see `docs/CLAUDE.md` -> Cache safety.
+
+Padding rather than margin on that root, for one specific reason: the WordPress
+admin bar reserves its own strip with `html { margin-top: 32px !important }`, and
+an inline style loses to `!important`. A margin-based push would silently do
+nothing for every logged-in visitor — which is the case a site owner is most
+likely to test with.
+
+Two bars can be open at once, so reservations are tracked per popup and summed per
+edge. What this cannot move is `position: fixed` furniture the theme owns: a
+sticky header is positioned against the viewport rather than the document, so it
+stays where it is.
 
 ### Customization is scales, plus four colors
 

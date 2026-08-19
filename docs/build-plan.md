@@ -294,7 +294,7 @@ being correct at all:
 - Block editor sidebar panels: conditions, triggers, schedule, frequency, theme
 - Schema-driven control rendering from the Phase 1 REST endpoint
 - Shared control map: text, number, range, toggle, select, multiselect,
-  post-type-select, taxonomy-select, date-time, url-match
+  post-type-select, taxonomy-select, date-time, url-match, color
 - Registering a new condition must produce working UI with zero JS changes
 - Editor warnings:
   - missing accessible name (no heading and no `aria-label`)

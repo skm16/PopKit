@@ -73,7 +73,16 @@ const SCALES = [
 	{ key: 'custom_radius', label: __( 'Corner rounding', 'popkit' ) },
 	{ key: 'custom_font', label: __( 'Font', 'popkit' ) },
 	{ key: 'custom_font_size', label: __( 'Text size', 'popkit' ) },
+	{ key: 'custom_padding', label: __( 'Inner spacing', 'popkit' ) },
 ];
+
+/**
+ * Positions a notification bar can be pushed away from, matching
+ * `Meta::REFLOW_POSITIONS`.
+ *
+ * @type {string[]}
+ */
+const REFLOW_POSITIONS = [ 'top', 'bottom' ];
 
 /**
  * Field schema for one color override.
@@ -107,6 +116,18 @@ export function DisplayPanel( { display, onChange, vocabulary } ) {
 	const positions = labelOptions( vocabulary?.positions?.[ layout ] );
 	const isModal = 'modal' === layout;
 	const colors = vocabulary?.colors ?? {};
+
+	// The same fallback the Position select below displays. Reading
+	// `display.position` alone would disagree with it whenever the stored value
+	// is absent — the select would be showing "Top of the page" while this
+	// decided there was no position at all, and the reflow control would stay
+	// hidden until the author touched a select that already read correctly.
+	const position = display?.position ?? positions[ 0 ]?.value;
+
+	// A bar can only make room at an edge it is against. `Meta::sanitize_display()`
+	// resolves the value to `overlay` for anything else, so hiding the control
+	// here matches what a save would store rather than concealing a live setting.
+	const canReflow = ! isModal && REFLOW_POSITIONS.includes( position );
 
 	return (
 		<div className="popkit-display">
@@ -153,12 +174,29 @@ export function DisplayPanel( { display, onChange, vocabulary } ) {
 				__next40pxDefaultSize
 				__nextHasNoMarginBottom
 				label={ __( 'Position', 'popkit' ) }
-				value={ display?.position ?? positions[ 0 ]?.value }
+				value={ position }
 				options={ positions }
-				onChange={ ( position ) =>
-					onChange( { ...display, position } )
+				onChange={ ( next ) =>
+					onChange( { ...display, position: next } )
 				}
 			/>
+
+			{ canReflow && (
+				<SelectControl
+					__next40pxDefaultSize
+					__nextHasNoMarginBottom
+					label={ __( 'Effect on the page', 'popkit' ) }
+					help={ __(
+						'Moving the page reserves room for the bar so it covers nothing. A theme’s own fixed header stays where it is either way.',
+						'popkit'
+					) }
+					value={ display?.reflow ?? 'overlay' }
+					options={ labelOptions( vocabulary?.reflows ) }
+					onChange={ ( reflow ) =>
+						onChange( { ...display, reflow } )
+					}
+				/>
+			) }
 
 			{ isModal && (
 				<Fragment>

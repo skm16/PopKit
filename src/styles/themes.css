@@ -96,7 +96,7 @@
 	--popkit-muted: #595959;
 	--popkit-border: #1e1e1e;
 	--popkit-border-width: 2px;
-	--popkit-radius: 0;
+	--popkit-radius: 0px;
 	--popkit-focus: #0b57d0;
 	--popkit-overlay: rgb(0 0 0 / 50%);
 }

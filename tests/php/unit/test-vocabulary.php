@@ -13,9 +13,13 @@
  * pass every other test in this suite.
  *
  * So the coverage is asserted in both directions, from a table pairing each map
- * with the constant it labels. Adding a vocabulary means adding one row here; a
- * vocabulary with no row is itself caught, because {@see Vocabulary::all()} is
- * compared against the table.
+ * with the constant it labels. Adding a vocabulary means adding one row here.
+ *
+ * The keys of {@see Vocabulary::all()} are pinned separately and literally,
+ * because that array is a contract with `src/editor/panels/*.js` rather than a
+ * restatement of this file: a panel reads `vocabulary.onConvert` by that name,
+ * so renaming the key is a breaking change to the block editor and should read
+ * as one here.
  *
  * These are also the strings an author reads, so they are checked for being
  * strings that a human could read: non-empty, not merely the stored token
@@ -47,6 +51,7 @@ final class Test_Popkit_Vocabulary extends PHPUnit\Framework\TestCase {
 			'themes'               => array( Vocabulary::themes(), Meta::DISPLAY_THEMES ),
 			'sizes'                => array( Vocabulary::sizes(), Meta::DISPLAY_SIZES ),
 			'animations'           => array( Vocabulary::animations(), Meta::DISPLAY_ANIMATIONS ),
+			'reflows'              => array( Vocabulary::reflows(), Meta::DISPLAY_REFLOWS ),
 			'colors'               => array( Vocabulary::colors(), Meta::DISPLAY_COLOR_FIELDS ),
 			'frequency modes'      => array( Vocabulary::frequency_modes(), Meta::FREQUENCY_MODES ),
 			'frequency on_convert' => array( Vocabulary::frequency_on_convert(), Meta::FREQUENCY_ON_CONVERT ),
@@ -193,13 +198,14 @@ final class Test_Popkit_Vocabulary extends PHPUnit\Framework\TestCase {
 	public function test_all_carries_every_map() {
 		$all = Vocabulary::all();
 
-		foreach ( array( 'layouts', 'themes', 'sizes', 'positions', 'animations', 'scales', 'colors', 'modes', 'onConvert', 'timezones' ) as $key ) {
-			$this->assertArrayHasKey(
-				$key,
-				$all,
-				sprintf( 'The registry payload must carry "%s". The block editor renders that control from it and would otherwise offer an empty select.', $key )
-			);
-			$this->assertNotEmpty( $all[ $key ], sprintf( 'The "%s" map reached the editor empty.', $key ) );
+		$this->assertSame(
+			array( 'layouts', 'themes', 'sizes', 'positions', 'animations', 'reflows', 'scales', 'colors', 'modes', 'onConvert', 'timezones' ),
+			array_keys( $all ),
+			'These key names are read by `src/editor/panels/*.js`, so renaming or dropping one silently empties a control in the block editor while every PHP test still passes. Adding one is fine and belongs here too — the panel that reads it has to be written either way.'
+		);
+
+		foreach ( $all as $key => $map ) {
+			$this->assertNotEmpty( $map, sprintf( 'The "%s" map reached the editor empty.', $key ) );
 		}
 	}
 

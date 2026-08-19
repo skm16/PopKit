@@ -687,6 +687,133 @@ final class Test_Popkit_Classic_Editor extends WP_UnitTestCase {
 	}
 
 	/**
+	 * `top` is selected in the layout that owns it, and only there.
+	 *
+	 * The position select renders both layouts' options at once and `top` belongs
+	 * to both, so a naive value comparison marks two options selected. A
+	 * single-choice select keeps the **last** such option, which is the
+	 * notification bar's — so a modal stored at `top` reopened reading "Top of
+	 * the page", shown inside the notification bar group that the same method had
+	 * just disabled.
+	 *
+	 * Nothing was mis-saved by it, which is exactly why it needs a test: the
+	 * round trip is clean and only the label an author reads is wrong.
+	 *
+	 * @return void
+	 */
+	public function test_a_shared_position_is_selected_only_in_its_own_layout_group() {
+		update_post_meta(
+			$this->popup,
+			Meta::DISPLAY,
+			array_merge(
+				Meta::default_display(),
+				array(
+					'layout'   => 'modal',
+					'position' => 'top',
+				)
+			)
+		);
+
+		$select = $this->position_select( $this->render( 'render_appearance' ) );
+		$banner = strpos( $select, 'data-popkit-for-layout="banner"' );
+
+		// The attribute WordPress's `selected()` emits, in full. Counting the bare
+		// word finds it twice per option, because the helper writes
+		// `selected='selected'`.
+		$marker = "selected='selected'";
+
+		$this->assertIsInt( $banner, 'Both layout groups are rendered.' );
+		$this->assertSame(
+			1,
+			substr_count( $select, $marker ),
+			'Exactly one option may carry selectedness. Two makes the browser keep whichever came last, which is the group belonging to the other layout.'
+		);
+		$this->assertLessThan(
+			$banner,
+			strpos( $select, $marker ),
+			'The selected option must be the modal’s "Near the top", which precedes the notification bar group.'
+		);
+	}
+
+	/**
+	 * The appearance box offers the inner-spacing scale and the reflow choice.
+	 *
+	 * @return void
+	 */
+	public function test_the_appearance_box_offers_spacing_and_reflow() {
+		$html = $this->render( 'render_appearance' );
+
+		$this->assertStringContainsString( 'popkit_display[custom_padding]', $html );
+		$this->assertStringContainsString( 'value="x_large"', $html, 'Every spacing step is offered, including the two extremes.' );
+		$this->assertStringContainsString( 'popkit_display[reflow]', $html );
+		$this->assertStringContainsString( 'Move the page out of the way', $html, 'The reflow options are named, not shown as stored tokens.' );
+	}
+
+	/**
+	 * The reflow control is rendered but hidden while it cannot apply.
+	 *
+	 * The fixture popup is a modal, so the control has nothing to change. It is
+	 * still emitted — an author who switches to a banner should find it already
+	 * there rather than have to save and reload — and `dist/classic.js` shows it
+	 * the moment the layout and position make it meaningful.
+	 *
+	 * @return void
+	 */
+	public function test_the_reflow_control_is_hidden_where_it_cannot_apply() {
+		$html = $this->render( 'render_appearance' );
+
+		$this->assertStringContainsString(
+			'data-popkit-reflow-field hidden',
+			$html,
+			'A modal cannot push the page, so the control ships hidden. Rendering it visible would offer a setting that saving would discard.'
+		);
+	}
+
+	/**
+	 * A submitted reflow is stored, and refused where it cannot be expressed.
+	 *
+	 * The classic screen posts the control whether or not it is visible — hiding
+	 * a wrapper does not stop a select submitting — so the resolution in
+	 * `Meta::sanitize_display()` is what stands between a hidden control and a
+	 * stored value that renders as nothing.
+	 *
+	 * @return void
+	 */
+	public function test_a_submitted_reflow_is_resolved_against_the_layout() {
+		$this->submit(
+			array(
+				'popkit_display' => array(
+					'layout'   => 'banner',
+					'position' => 'bottom',
+					'reflow'   => 'push',
+				),
+			)
+		);
+
+		$display = get_post_meta( $this->popup, Meta::DISPLAY, true );
+
+		$this->assertSame( 'push', $display['reflow'], 'A bar against the bottom edge can push the page.' );
+
+		$this->submit(
+			array(
+				'popkit_display' => array(
+					'layout'   => 'modal',
+					'position' => 'center',
+					'reflow'   => 'push',
+				),
+			)
+		);
+
+		$display = get_post_meta( $this->popup, Meta::DISPLAY, true );
+
+		$this->assertSame(
+			'overlay',
+			$display['reflow'],
+			'Switching to a modal has to drop the push, or the popup keeps a setting that reads as active and renders as nothing.'
+		);
+	}
+
+	/**
 	 * Nothing renders and nothing enqueues while the block editor owns popups.
 	 *
 	 * Both surfaces attach their hooks at boot, so the guard inside each callback
@@ -731,6 +858,27 @@ final class Test_Popkit_Classic_Editor extends WP_UnitTestCase {
 		Classic_Editor::$method( get_post( $this->popup ) );
 
 		return (string) ob_get_clean();
+	}
+
+	/**
+	 * Isolates the position select from the rendered appearance box.
+	 *
+	 * Every other control on that screen has a selected option too, so a count
+	 * taken over the whole box would answer a different question.
+	 *
+	 * @param string $html Rendered appearance box.
+	 * @return string Markup of the position select.
+	 */
+	private function position_select( $html ) {
+		$start = strpos( $html, '<select id="popkit-display-position"' );
+
+		$this->assertIsInt( $start, 'The appearance box renders a position select.' );
+
+		$end = strpos( $html, '</select>', $start );
+
+		$this->assertIsInt( $end, 'That select is closed.' );
+
+		return substr( $html, $start, $end - $start );
 	}
 
 	/**

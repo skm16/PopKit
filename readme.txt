@@ -370,8 +370,26 @@ and the block editor's own checks cover the content.
   editor filter of its own. Override it for popups alone with
   `add_filter( 'popkit_use_block_editor', '__return_true' );` or `'__return_false'`.
 * Added per-popup appearance overrides: background, text, link and border
-  colors, plus border width, corner rounding, font and text size.
+  colors, plus border width, corner rounding, font, text size and inner spacing.
+  Colors are pickers on both editing screens, and leaving one blank still means
+  "keep the theme's own".
 * Added a **lower third** position for the notification bar layout.
+* A notification bar pinned to the top or the bottom can now **move the page out
+  of the way** instead of lying over it, so nothing is covered. Existing bars are
+  unaffected — lying over the page stays the default. A theme's own fixed header
+  is positioned against the window rather than the page, so it stays put either
+  way.
+* Settings now read as sentences rather than as stored values. Where the editors
+  showed `once_per_session`, `suppress_forever` or `lower_third`, they now say
+  what those mean. Conditions contributed by other plugins can supply their own
+  wording through a new `enum_labels` key in the field schema; one that does not
+  behaves exactly as before.
+* Targeting now states its scope outright — "Everywhere on the site" or "Only
+  where these rules match" — instead of leaving an empty rule list to be read as
+  either "everywhere" or "switched off".
+* Fixed appearance controls overflowing the sidebar and pushing a horizontal
+  scrollbar onto the admin.
+* Spellings are now US English throughout the interface.
 * Added **Popups > Settings**, holding the opt-in for deleting PopKit's data
   when the plugin is deleted. The setting existed but had no interface.
 * A popup heading carrying your own HTML Anchor is now announced by its own

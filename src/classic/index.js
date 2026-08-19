@@ -179,6 +179,51 @@ function syncPositions( doc, layout ) {
 }
 
 /**
+ * Positions a notification bar can be pushed away from, matching
+ * `Meta::REFLOW_POSITIONS`.
+ *
+ * Both are viewport edges. Pushing means reserving room at an edge, so a bar
+ * that is not against one has nothing to push.
+ *
+ * @type {string[]}
+ */
+const REFLOW_POSITIONS = [ 'top', 'bottom' ];
+
+/**
+ * Shows the "effect on the page" control only where it can do anything.
+ *
+ * That is a notification bar pinned to the top or the bottom. A modal is over
+ * the page by definition and a lower-third bar floats clear of both edges, so in
+ * either case there is nothing for the setting to change and offering it invites
+ * an author to pick something that will not happen.
+ *
+ * Hiding rather than disabling, and the difference matters: a disabled control
+ * says "you could have this if you worked out how", which is right for the
+ * position groups, where switching layout genuinely unlocks them. Here the
+ * setting is simply not part of what a modal is.
+ *
+ * The value is left alone. `Meta::sanitize_display()` resolves it to `overlay`
+ * on save whenever it does not apply, so nothing is stored that cannot render,
+ * and an author who switches to a bar and back finds their choice intact.
+ *
+ * @param {Document} doc Owning document.
+ * @return {void}
+ */
+function syncReflow( doc ) {
+	const field = doc.querySelector( '[data-popkit-reflow-field]' );
+	const layout = doc.querySelector( '[name="popkit_display[layout]"]' );
+	const position = doc.querySelector( '[data-popkit-position]' );
+
+	if ( ! field || ! layout || ! position ) {
+		return;
+	}
+
+	field.hidden = ! (
+		'banner' === layout.value && REFLOW_POSITIONS.includes( position.value )
+	);
+}
+
+/**
  * Shows or hides the targeting rules to match the site-wide choice.
  *
  * The rules are hidden, never removed. `Classic_Editor::read_conditions()`
@@ -431,7 +476,17 @@ function onChange( event ) {
 	}
 
 	if ( target.matches( '[name="popkit_display[layout]"]' ) ) {
+		// Order matters: `syncPositions` may move the selection to the newly
+		// enabled group, and whether the reflow control applies depends on where
+		// that selection landed.
 		syncPositions( target.ownerDocument, target.value );
+		syncReflow( target.ownerDocument );
+
+		return;
+	}
+
+	if ( target.matches( '[data-popkit-position]' ) ) {
+		syncReflow( target.ownerDocument );
 	}
 }
 

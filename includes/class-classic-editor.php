@@ -711,6 +711,7 @@ final class Classic_Editor {
 		}
 
 		self::render_position( $display, $layout );
+		self::render_reflow( $display, $layout );
 
 		echo '<p class="description">';
 		echo esc_html__( 'The close button is always rendered and cannot be turned off. An overlay click and the Escape key are additional ways to dismiss a popup, never the only ones.', 'popkit' );
@@ -761,9 +762,25 @@ final class Classic_Editor {
 			echo $for_layout === $layout ? '' : ' disabled';
 			echo '>';
 
+			/*
+			 * Selectedness is confined to the layout in play, and has to be.
+			 * `top` is a member of both layouts' lists, so comparing the stored
+			 * value against every option marks two of them selected — and in a
+			 * single-choice select the HTML parser keeps the *last* one, which is
+			 * the notification bar's. A modal saved at `top` therefore reopened
+			 * reading "Top of the page", highlighted inside the notification bar
+			 * group this method had just disabled.
+			 *
+			 * Nothing was mis-saved, because the submitted value is `top` either
+			 * way. But `Vocabulary::positions()` names the two deliberately
+			 * differently — "Near the top" against "Top of the page" — and this
+			 * is the one value where that distinction has to survive.
+			 */
+			$selectable = ( $for_layout === $layout );
+
 			foreach ( $layout_positions as $position ) {
 				echo '<option value="' . esc_attr( (string) $position ) . '"';
-				echo selected( $selected, (string) $position, false );
+				echo selected( $selectable && $selected === (string) $position, true, false );
 				echo '>' . esc_html( Vocabulary::label( $labels, (string) $position ) ) . '</option>';
 			}
 
@@ -772,6 +789,52 @@ final class Classic_Editor {
 
 		echo '</select>';
 		echo '</p>';
+	}
+
+	/**
+	 * Renders the choice between a bar that covers the page and one that moves it.
+	 *
+	 * Applies to a notification bar pinned to the top or the bottom and to
+	 * nothing else — a modal is over the page by definition, and a lower-third
+	 * bar floats clear of both edges with nothing to push away from. The control
+	 * is wrapped so `dist/classic.js` can hide it the moment either of those
+	 * becomes true, and `Meta::sanitize_display()` resolves the value to
+	 * `overlay` regardless, so a screen with JavaScript off cannot store a
+	 * combination that has no rendering.
+	 *
+	 * Rendered rather than omitted when it does not currently apply, for the same
+	 * reason `render_position()` offers both layouts' positions: an author who
+	 * switches to a bar should find the setting already there rather than have to
+	 * save, reload, and discover a control that was not on the screen a moment
+	 * ago.
+	 *
+	 * @since 0.2.0
+	 *
+	 * @param array<string, mixed> $display Stored display settings.
+	 * @param string               $layout  Stored layout.
+	 * @return void
+	 */
+	private static function render_reflow( array $display, string $layout ): void {
+		$position = isset( $display['position'] ) ? (string) $display['position'] : '';
+		$applies  = ( 'banner' === $layout && in_array( $position, Meta::REFLOW_POSITIONS, true ) );
+
+		echo '<div data-popkit-reflow-field' . ( $applies ? '' : ' hidden' ) . '>';
+
+		Classic_Fields::render(
+			'popkit_display[reflow]',
+			'popkit-display-reflow',
+			array(
+				'type'        => 'enum',
+				'enum'        => Meta::DISPLAY_REFLOWS,
+				'enum_labels' => Vocabulary::reflows(),
+				'control'     => 'select',
+				'label'       => __( 'Effect on the page', 'popkit' ),
+				'description' => __( 'Moving the page reserves room for the bar so it covers nothing. A theme’s own fixed header stays where it is either way.', 'popkit' ),
+			),
+			$display['reflow'] ?? 'overlay'
+		);
+
+		echo '</div>';
 	}
 
 	/**
@@ -821,6 +884,7 @@ final class Classic_Editor {
 			'custom_radius'       => __( 'Corner rounding', 'popkit' ),
 			'custom_font'         => __( 'Font', 'popkit' ),
 			'custom_font_size'    => __( 'Text size', 'popkit' ),
+			'custom_padding'      => __( 'Inner spacing', 'popkit' ),
 		);
 
 		$scale_labels = Vocabulary::scales();
@@ -1114,7 +1178,7 @@ final class Classic_Editor {
 		$raw     = is_array( $raw ) ? $raw : array();
 		$display = Meta::default_display();
 
-		foreach ( array( 'layout', 'position', 'theme', 'size', 'animation' ) as $field ) {
+		foreach ( array( 'layout', 'position', 'theme', 'size', 'animation', 'reflow' ) as $field ) {
 			if ( isset( $raw[ $field ] ) && '' !== $raw[ $field ] ) {
 				$display[ $field ] = (string) $raw[ $field ];
 			}

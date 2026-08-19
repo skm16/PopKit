@@ -86,6 +86,7 @@ final class Vocabulary {
 			'sizes'      => self::sizes(),
 			'positions'  => self::positions(),
 			'animations' => self::animations(),
+			'reflows'    => self::reflows(),
 			'scales'     => self::scales(),
 			'colors'     => self::colors(),
 			'modes'      => self::frequency_modes(),
@@ -208,6 +209,25 @@ final class Vocabulary {
 	}
 
 	/**
+	 * Labels for `display.reflow`.
+	 *
+	 * Named by what happens to the page rather than by what happens to the bar,
+	 * because the page is the part the author is deciding about. "Overlay" and
+	 * "push" are the words for the mechanism; an author choosing between them is
+	 * asking whether their header is still going to be visible.
+	 *
+	 * @since 0.2.0
+	 *
+	 * @return array<string, string> Value => label.
+	 */
+	public static function reflows(): array {
+		return array(
+			'overlay' => __( 'Lie over the page', 'popkit' ),
+			'push'    => __( 'Move the page out of the way', 'popkit' ),
+		);
+	}
+
+	/**
 	 * Labels for each scale in {@see Meta::DISPLAY_SCALE_FIELDS}.
 	 *
 	 * `inherit` is named for what it does in that particular field rather than
@@ -248,6 +268,15 @@ final class Vocabulary {
 				'small'   => __( 'Small', 'popkit' ),
 				'medium'  => __( 'Medium', 'popkit' ),
 				'large'   => __( 'Large', 'popkit' ),
+			),
+			'custom_padding'      => array(
+				'inherit' => __( 'Theme default', 'popkit' ),
+				'none'    => __( 'None', 'popkit' ),
+				'x_small' => __( 'Extra small', 'popkit' ),
+				'small'   => __( 'Small', 'popkit' ),
+				'medium'  => __( 'Medium', 'popkit' ),
+				'large'   => __( 'Large', 'popkit' ),
+				'x_large' => __( 'Extra large', 'popkit' ),
 			),
 		);
 	}

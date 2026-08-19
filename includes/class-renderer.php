@@ -336,6 +336,22 @@ final class Renderer {
 			$attributes['role']   = self::BANNER_ROLE;
 			$attributes['hidden'] = true;
 
+			/*
+			 * Only a banner carries this, and only when it is `push`. The runtime
+			 * treats the attribute's absence as "lie over the page", so a popup
+			 * saved before the field existed behaves exactly as it did — and the
+			 * markup gains nothing for the default, which is the same rule
+			 * self::customization() applies to an untouched appearance scale.
+			 *
+			 * `Meta::sanitize_display()` has already refused `push` for a modal
+			 * and for `lower_third`, so reaching here means there is genuinely an
+			 * edge to make room at. This is read rather than re-derived: a value
+			 * that survived sanitization is the answer.
+			 */
+			if ( 'push' === self::choice( $display, 'reflow', Meta::DISPLAY_REFLOWS, 'overlay' ) ) {
+				$attributes['data-popkit-reflow'] = 'push';
+			}
+
 			return sprintf(
 				'<div%1$s>%2$s</div>',
 				self::attributes( $attributes ),

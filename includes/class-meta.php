@@ -209,6 +209,42 @@ final class Meta {
 	);
 
 	/**
+	 * Permitted values for `display.reflow`.
+	 *
+	 * What a notification bar does to the page underneath it. `overlay` lays it
+	 * over the content, which is what every banner did before this field existed
+	 * and is therefore the default; `push` moves the document out from under it
+	 * so nothing is covered.
+	 *
+	 * Meaningful only for a bar pinned to an edge. A modal is over the page by
+	 * definition, and `lower_third` floats in the middle of the viewport where
+	 * there is no edge to push away from — {@see Meta::sanitize_display()}
+	 * resolves both back to `overlay` rather than storing a combination that has
+	 * no rendering.
+	 *
+	 * The push itself is done in the browser, by
+	 * `src/frontend/reflow.js`, and could not be done anywhere else: the height
+	 * to move the page by is the bar's rendered height, which depends on the
+	 * visitor's viewport and font size. The server never measures anything and
+	 * emits the same bytes to everybody. See `docs/CLAUDE.md` -> Cache safety.
+	 *
+	 * @since 0.2.0
+	 * @var string[]
+	 */
+	public const DISPLAY_REFLOWS = array( 'overlay', 'push' );
+
+	/**
+	 * Positions a `push` reflow can be expressed at.
+	 *
+	 * Both are viewport edges. Pushing means adding room at an edge, so a
+	 * position that is not against one has nothing to push.
+	 *
+	 * @since 0.2.0
+	 * @var string[]
+	 */
+	public const REFLOW_POSITIONS = array( 'top', 'bottom' );
+
+	/**
 	 * Permitted values for `display.animation`.
 	 *
 	 * All three become `none` under `prefers-reduced-motion`, which is a runtime
@@ -266,6 +302,21 @@ final class Meta {
 		'custom_radius'       => array( 'inherit', 'none', 'small', 'medium', 'large' ),
 		'custom_font'         => array( 'inherit', 'system', 'serif', 'sans', 'mono' ),
 		'custom_font_size'    => array( 'inherit', 'small', 'medium', 'large' ),
+
+		/*
+		 * Written out as `x_small` and `x_large` rather than `xs` and `xl`. The
+		 * abbreviations are what an author says out loud, and they are what the
+		 * labels in `Popkit\Vocabulary` show — but a stored value is read in
+		 * `frontend.css`, in the sanitizer and in a database row, where the two
+		 * shortest tokens in the list would be the two hardest to tell apart.
+		 * Every other scale here spells its steps out; this one does too.
+		 *
+		 * `none` is a real choice and not the absence of one: it removes the
+		 * padding, where `inherit` keeps whatever the theme set. The close button
+		 * still cannot be overlapped at zero, because the container reserves its
+		 * column with `max()` rather than with the padding — see `frontend.css`.
+		 */
+		'custom_padding'      => array( 'inherit', 'none', 'x_small', 'small', 'medium', 'large', 'x_large' ),
 	);
 
 	/**
@@ -784,6 +835,10 @@ final class Meta {
 			'overlay'                => true,
 			'close_on_overlay_click' => true,
 			'animation'              => 'fade',
+
+			// The behavior every banner had before the field existed, so a popup
+			// saved by an earlier popkit and one saved by this one look the same.
+			'reflow'                 => 'overlay',
 		);
 
 		// Every override defaults to "leave the theme alone", so a popup created
@@ -1114,6 +1169,12 @@ final class Meta {
 					'enum'        => self::DISPLAY_ANIMATIONS,
 					'default'     => 'fade',
 				),
+				'reflow'                 => array(
+					'type'        => 'string',
+					'description' => __( 'Whether a notification bar lies over the page or moves it out of the way. Applies only to a bar pinned to the top or the bottom; anything else is stored as overlay.', 'popkit' ),
+					'enum'        => self::DISPLAY_REFLOWS,
+					'default'     => 'overlay',
+				),
 			),
 		);
 	}
@@ -1228,9 +1289,16 @@ final class Meta {
 	/**
 	 * Sanitizes the display configuration.
 	 *
-	 * Two rules cannot be expressed in a per-field schema and are applied here:
-	 * `position` is resolved against the chosen layout, and
-	 * `close_on_overlay_click` is forced off when there is no overlay to click.
+	 * Three rules cannot be expressed in a per-field schema and are applied here:
+	 * `position` is resolved against the chosen layout, `close_on_overlay_click`
+	 * is forced off when there is no overlay to click, and `reflow` is forced to
+	 * `overlay` for anything that is not a bar against a viewport edge.
+	 *
+	 * That last one is the same shape as the other two — a value whose meaning
+	 * depends on a sibling — and it fails the same way round. `push` on a modal,
+	 * or on a `lower_third` bar, describes moving the page away from an edge the
+	 * popup is not against; there is nothing for the browser to do, so storing it
+	 * would leave a setting that reads as active and renders as nothing.
 	 *
 	 * A `close_button` key is discarded along with any other key the schema does
 	 * not declare, because this method builds the stored object from the declared
@@ -1242,20 +1310,26 @@ final class Meta {
 	 * @return array<string, mixed> Display configuration in the stored shape.
 	 */
 	public static function sanitize_display( mixed $raw ): array {
-		$values  = is_array( $raw ) ? $raw : array();
-		$fields  = self::display_fields();
-		$layout  = self::field_value( $values, 'layout', $fields['layout'] );
-		$overlay = self::field_value( $values, 'overlay', $fields['overlay'] );
-		$close   = self::field_value( $values, 'close_on_overlay_click', $fields['close_on_overlay_click'] );
+		$values   = is_array( $raw ) ? $raw : array();
+		$fields   = self::display_fields();
+		$layout   = self::field_value( $values, 'layout', $fields['layout'] );
+		$overlay  = self::field_value( $values, 'overlay', $fields['overlay'] );
+		$close    = self::field_value( $values, 'close_on_overlay_click', $fields['close_on_overlay_click'] );
+		$position = self::field_value( $values, 'position', self::position_field( $layout ) );
 
 		$display = array(
 			'layout'                 => $layout,
 			'theme'                  => self::field_value( $values, 'theme', $fields['theme'] ),
 			'size'                   => self::field_value( $values, 'size', $fields['size'] ),
-			'position'               => self::field_value( $values, 'position', self::position_field( $layout ) ),
+			'position'               => $position,
 			'overlay'                => $overlay,
 			'close_on_overlay_click' => $overlay && $close,
 			'animation'              => self::field_value( $values, 'animation', $fields['animation'] ),
+			'reflow'                 => self::resolve_reflow(
+				self::field_value( $values, 'reflow', $fields['reflow'] ),
+				$layout,
+				$position
+			),
 		);
 
 		/*
@@ -1399,6 +1473,11 @@ final class Meta {
 				'enum'    => self::DISPLAY_ANIMATIONS,
 				'default' => 'fade',
 			),
+			'reflow'                 => array(
+				'type'    => 'enum',
+				'enum'    => self::DISPLAY_REFLOWS,
+				'default' => 'overlay',
+			),
 		);
 
 		foreach ( self::DISPLAY_COLOR_FIELDS as $field ) {
@@ -1444,6 +1523,35 @@ final class Meta {
 		}
 
 		return (string) sanitize_hex_color( trim( $raw ) );
+	}
+
+	/**
+	 * Resolves `display.reflow` against the layout and position it depends on.
+	 *
+	 * `push` survives only on a banner pinned to the top or the bottom. A modal
+	 * is over the page by definition and a `lower_third` bar floats clear of both
+	 * edges, so in either case there is no edge to make room at and the stored
+	 * value falls back to `overlay`.
+	 *
+	 * Falling back rather than refusing, and falling back to the *narrower*
+	 * behavior: `overlay` is what every banner did before this field existed, so
+	 * a combination that cannot be rendered leaves the popup looking exactly as
+	 * it would have without the setting, rather than moving somebody's page for
+	 * a reason they cannot see in the editor.
+	 *
+	 * @since 0.2.0
+	 *
+	 * @param string $reflow   Sanitized reflow value.
+	 * @param string $layout   Chosen layout.
+	 * @param string $position Resolved position.
+	 * @return string Reflow the popup can actually express.
+	 */
+	private static function resolve_reflow( string $reflow, string $layout, string $position ): string {
+		if ( 'banner' !== $layout || ! in_array( $position, self::REFLOW_POSITIONS, true ) ) {
+			return 'overlay';
+		}
+
+		return $reflow;
 	}
 
 	/**

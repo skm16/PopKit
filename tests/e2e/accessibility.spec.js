@@ -878,6 +878,110 @@ test.describe( 'popkit accessibility', () => {
 		}
 	} );
 
+	/*
+	 * Border width is a second axis of the same bug rather than a detail to hold
+	 * still, so both ends of the scale run.
+	 *
+	 * The panel's floor is `min-height`, which under `box-sizing: border-box`
+	 * describes the *border* box — while the close button is `position: absolute`
+	 * and so resolves against the *padding* box. Those differ by the border on
+	 * every side, so a floor of exactly the button's height leaves the button
+	 * hanging one border-width below a bordered panel. `thick` is 4px, which is
+	 * the largest the scale offers and the easiest to see; `none` is the case the
+	 * floor was written for. Neither subsumes the other.
+	 */
+	for ( const border of [ 'none', 'thick' ] ) {
+		test( `the close button survives a bar with no inner spacing and a ${ border } border`, async ( {
+			page,
+			requestUtils,
+		} ) => {
+			let banner = null;
+
+			try {
+				/*
+				 * The worst case the inner-spacing scale can produce, and it is a
+				 * reachable one rather than a contrived setting: a notification bar
+				 * pinned to the bottom edge, one short line of content, and spacing
+				 * set to "None".
+				 *
+				 * The close button is `position: absolute`, so it adds nothing to the
+				 * panel's height, and at zero spacing there is nothing else holding
+				 * the panel open either. Without a floor the panel renders shorter
+				 * than the button and the bottom of a 44px target hangs below the
+				 * viewport — present in the DOM, reported at full size by
+				 * `boundingBox()`, and partly impossible to click or tap.
+				 *
+				 * So this asserts geometry against the viewport rather than against
+				 * the element. Every other close-button test in this file measures
+				 * the button itself, and every one of them passes while the bottom of
+				 * it is off-screen.
+				 */
+				/*
+				 * Its own content, not the shared fixture's. `POPUP_CONTENT` is a
+				 * heading, a paragraph, a labelled input and a button — comfortably
+				 * over 44px tall on its own, so the panel never gets near the close
+				 * button's floor and the bug this test exists for cannot appear. One
+				 * short line is what makes the geometry tight.
+				 */
+				banner = await requestUtils.rest( {
+					method: 'POST',
+					path: POPUP_PATH,
+					data: {
+						title: 'Flush bar',
+						slug: `a11y-flush-bar-${ border }`,
+						status: 'publish',
+						content:
+							'<!-- wp:paragraph --><p>Sale ends today.</p><!-- /wp:paragraph -->',
+						meta: {
+							_popkit_conditions: { groups: [] },
+							_popkit_display: {
+								layout: 'banner',
+								position: 'bottom',
+								animation: 'none',
+								custom_padding: 'none',
+								custom_border_width: border,
+							},
+						},
+					},
+				} );
+
+				await suppressPopups( page, [ FIXTURE_SLUG, SPEC_SLUG ] );
+				await page.goto( FIXTURE_PAGE );
+
+				const element = page.locator(
+					rootFor( `a11y-flush-bar-${ border }` )
+				);
+
+				await expect( element ).toBeVisible();
+
+				const close = element.locator( CLOSE_BUTTON );
+				const box = await close.boundingBox();
+				const viewport = page.viewportSize();
+
+				expect( box, 'the close button is rendered' ).not.toBeNull();
+				expect(
+					box.height,
+					`the close button is at least ${ MIN_TARGET }px tall`
+				).toBeGreaterThanOrEqual( MIN_TARGET );
+				expect(
+					box.y + box.height,
+					'the whole hit area is inside the viewport, not hanging below it'
+				).toBeLessThanOrEqual( viewport.height );
+				expect(
+					box.y,
+					'and it has not been pushed off the top either'
+				).toBeGreaterThanOrEqual( 0 );
+
+				// Proof it is actually operable, not merely on screen.
+				await close.click();
+
+				await expect( element ).toBeHidden();
+			} finally {
+				await deletePopup( requestUtils, banner?.id );
+			}
+		} );
+	}
+
 	test( 'prefers-reduced-motion makes transitions instant, not merely faster', async ( {
 		page,
 	} ) => {

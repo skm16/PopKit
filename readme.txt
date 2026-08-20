@@ -195,6 +195,28 @@ were being used for, and match in linear time.
 No. If no popup survives targeting, PopKit contributes nothing to the response:
 no script tag, no stylesheet, no inline configuration, no markup.
 
+= Can I put a YouTube or Vimeo video in a popup? =
+
+Yes. Paste the video's URL on its own line, the way you would anywhere else in
+WordPress — the block editor's Embed block and the classic editor's plain URL
+both work, and you do not need an embed code.
+
+The video is sized to the popup and keeps its 16:9 shape. In a notification bar
+it is capped rather than stretched across the whole window: a bar is a strip,
+and a 16:9 video spanning a 1280px screen would be 680px tall, which is not a
+strip. Ordinary widescreen videos from both providers are handled; a portrait
+video, such as a Short, is shown letterboxed inside a 16:9 frame rather than in
+its own shape.
+
+Embeds that are not video — a map, a calendar, a playlist — are kept inside the
+popup's width but are otherwise left in whatever shape they came in.
+
+Closing the popup stops the video. That is worth saying because it does not
+happen by itself — a browser does not pause a video just because the thing
+containing it was hidden, so without this a closed popup would go on playing
+audio with no player on screen and nothing left to press. Reopening the popup
+brings the video back, from the start.
+
 = Does it work with Classic Editor? =
 
 Yes, and it does not fight it. Popups open in whichever editor your site uses.
@@ -248,10 +270,18 @@ popup on the site, so someone who can write popups cannot arm it on their own.
 No. PopKit makes no external requests of any kind — no analytics, no fonts, no
 CDN, no phone-home, no update check beyond WordPress's own.
 
+Content you put *inside* a popup is a separate matter, and worth being clear
+about. If you embed a YouTube or Vimeo video, the visitor's browser loads that
+video from YouTube or Vimeo, and that provider can set cookies and see the
+request — exactly as it would for the same video embedded in a post or a page.
+WordPress resolves the embed, not PopKit. If that matters for your site, it
+matters equally everywhere else you embed, and the usual answers apply.
+
 == Privacy ==
 
 PopKit collects nothing, stores nothing about visitors on the server, and
-contacts no external service.
+contacts no external service. Media you embed in a popup is loaded by the
+visitor's browser from whoever hosts it; see the FAQ above.
 
 = The context endpoint =
 
@@ -332,7 +362,9 @@ accessibility behavior is covered by automated tests rather than asserted here.
   text and 3:1 for interface boundaries. Contrast is verified by measuring
   colors as a browser actually renders them, not by reading the stylesheet.
 * **Images of text** — none are used.
-* **Media** — PopKit ships no audio or video and adds no autoplaying media.
+* **Media** — PopKit ships no audio or video and adds no autoplaying media. A
+  video you embed yourself is sized to fit the popup and keeps its shape, but it
+  is the provider's player, and what it does is the provider's business.
 * **Reduced motion** — `prefers-reduced-motion: reduce` makes transitions
   instant rather than shortened.
 * **Forced colors** — the focus indicator is an `outline`, which forced-colors

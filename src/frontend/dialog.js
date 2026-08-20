@@ -59,6 +59,7 @@
  */
 
 import { releaseRoom, reserveRoom } from './reflow.js';
+import { restoreMedia, stopMedia } from './media.js';
 
 /**
  * Matches any element that closes the popup containing it.
@@ -369,6 +370,19 @@ function finish( element ) {
 		element.close();
 	}
 
+	/*
+	 * Unconditionally, and after the popup is off screen — the same shape as
+	 * `releaseRoom()` above, for the same reason. An embed that keeps playing is
+	 * the visitor's problem however the popup went away, including the path
+	 * neither branch above takes: a modal already closed by something else.
+	 *
+	 * Below the hide rather than above it. Stopping an embed takes its `src`
+	 * away, and the responsive rules in `frontend.css` select on that `src`, so a
+	 * stopped frame loses its `aspect-ratio` and collapses to a 150px box. Here,
+	 * that reflow happens inside an element nobody can see.
+	 */
+	stopMedia( element );
+
 	// After the dialog has left the top layer: the rest of the document is
 	// inert while it is up, and focus cannot be moved into inert content.
 	restoreFocus( element, state );
@@ -514,6 +528,14 @@ export function openPopup( element, options ) {
 		( active && active !== doc.body && ! element.contains( active )
 			? active
 			: null );
+
+	/*
+	 * Before the popup is shown, and the mirror of the `stopMedia()` call in
+	 * `closePopup`. A popup opening for the first time has never been stopped and
+	 * nothing here matches it; one that is reopening gets its embeds back, with
+	 * the same layout it had, before anybody is looking at it.
+	 */
+	restoreMedia( element );
 
 	if ( isModal ) {
 		try {

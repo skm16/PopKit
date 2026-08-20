@@ -27,7 +27,11 @@ Do not build these. If asked, confirm first — they are excluded deliberately.
 - A drag-and-drop visual builder
 - Slide-ins, sticky bars, fullscreen takeovers, notification bars
   (v1 ships modal and inline banner only)
-- Any call to an external service
+- Any call to an external service. This is about what *the plugin* does, and it
+  is not a ban on authored content: an oEmbed'd video is resolved by WordPress
+  core and loaded by the visitor's browser, from markup the author asked for.
+  `Renderer::content()` applies `the_content`, so that pipeline was always
+  reachable — the stylesheet's media rules size the result, they do not fetch it.
 
 ---
 
@@ -258,6 +262,15 @@ Non-negotiable. This is the product differentiator, not a polish item.
   affordance, carries no accessible name, and is unreachable by keyboard and by
   most assistive technology. There is no `close_button: false`.
 - Color contrast in shipped themes meets WCAG 2.2 AA (4.5:1 body, 3:1 large).
+- Embedded media is sized to the popup, never overflows it, and **stops when the
+  popup closes**. Hiding an element does not pause a cross-origin iframe, so
+  without `src/frontend/media.js` a dismissed popup would keep playing audio with
+  its player off screen and its close button gone. WCAG 1.4.2 does not quite bite
+  — the visitor started the sound deliberately — but sound whose control has just
+  been taken away is the thing that guideline is about. Note the ordering
+  constraint: stopping an embed removes its `src`, and the responsive rules select
+  on `src`, so the stop happens *after* the popup is hidden and the restore
+  *before* it is shown, or the collapse is visible.
 
 Every accessibility invariant above has a corresponding Playwright assertion.
 If you add a UI surface, add its assertions in the same commit. The suite covers

@@ -71,6 +71,13 @@
 	--popkit-gutter: 1rem;
 	--popkit-spacing: 1.5rem;
 	--popkit-max-width: 32rem;
+
+	/*
+	 * How tall a video is allowed to get inside a notification bar. Read only by
+	 * the banner rule near `.popkit-popup__content` — a modal is already bounded
+	 * by the dialog, and a bar is bounded by nothing at all.
+	 */
+	--popkit-embed-max-block-size: 40vh;
 	--popkit-radius: 4px;
 	--popkit-surface: Canvas;
 	--popkit-on-surface: CanvasText;
@@ -297,6 +304,14 @@ dialog.popkit-popup--no-overlay::backdrop {
 	inset-block-start: 66.6667%;
 	inset-block-end: auto;
 	max-block-size: 33.3333%;
+
+	/*
+	 * A tighter allowance for an embedded video than a full-height bar gets, for
+	 * the same reason as the cap above: this band is a third of the viewport, and
+	 * a video sized for a top bar would have to be scrolled to be seen. See the
+	 * media rules under `.popkit-popup__content`.
+	 */
+	--popkit-embed-max-block-size: 24vh;
 }
 
 /*
@@ -403,6 +418,106 @@ dialog.popkit-popup--no-overlay::backdrop {
 
 .popkit-popup__content > :last-child {
 	margin-block-end: 0;
+}
+
+/*
+ * Media inside popup content.
+ *
+ * Nothing here existed before, and the gap was not theoretical: an oEmbed'd
+ * YouTube video renders `<iframe width="500" height="281">` into a content box
+ * that is 444px wide at the default size, so it overflowed by 56px and turned
+ * `overflow: auto` above into a horizontal scrollbar across a cropped video —
+ * on a scroll container that, as that rule's own comment admits, has no tab stop.
+ *
+ * ## Why the ratio has to be written down
+ *
+ * For `<img>` and `<video>` the user agent maps the `width` and `height`
+ * *attributes* onto `aspect-ratio`, so `max-width: 100%` with `height: auto` is
+ * the whole fix — the browser already knows the shape. Measured in Chromium and
+ * Firefox, an `<img width="500" height="281">` computes
+ * `aspect-ratio: auto 500 / 281`.
+ *
+ * An `<iframe>` gets no such mapping. The same measurement computes
+ * `aspect-ratio: auto`, and `height: auto` then falls back to the CSS2.1 default
+ * for a replaced element with no intrinsic size — 150px. So the identical rule
+ * that fixes an image collapses a video into a letterbox slot. The ratio must be
+ * stated, and it can only be stated for an iframe that can be identified.
+ *
+ * ## Why the provider list, and what it costs
+ *
+ * Identification is by `src`, because that is the one thing every route to an
+ * embed agrees on. The block editor stores a `<figure class="wp-block-embed
+ * wp-embed-aspect-16-9">` whose classes core's stylesheet keys on; the classic
+ * editor — which is what this site runs, and the reason this was reported —
+ * stores a bare URL that `WP_Embed::autoembed()` turns into a bare `<p><iframe>`
+ * with no figure and no classes at all. Matching the `src` covers both, and
+ * covers a raw iframe pasted by an author with `unfiltered_html` as well.
+ *
+ * Relying on core's own responsive CSS was the other option and it is not
+ * dependable here. Those rules are gated twice over: on a `wp-embed-responsive`
+ * body class the theme has to opt into with `add_theme_support`, and on aspect
+ * classes only the block editor writes. On WordPress 6.9+ the block stylesheet
+ * is loaded on demand and may not be on the page at all.
+ *
+ * `[src*=]` is a substring test, not a pattern — the same closed, linear match
+ * the plugin's own `Popkit\Url_Matcher` offers as `contains`, and no more
+ * expensive.
+ *
+ * The cost is honest and worth naming: the ratio is hard-coded at 16:9, which is
+ * what both providers return for ordinary videos (YouTube 500x281, Vimeo
+ * 640x360, both measured against the live endpoints). A portrait video — a Short,
+ * or a vertical Vimeo upload — is letterboxed by the player inside a 16:9 box
+ * rather than shown in its own shape. Reading each iframe's `width`/`height`
+ * attributes in JavaScript would fix that for every provider at once; it is not
+ * done here because it spends the frontend bundle's remaining headroom on a case
+ * neither provider produces by default.
+ *
+ * ## The bar is the dangerous layout
+ *
+ * A modal is bounded: the dialog caps its own width, so a video simply fills it.
+ * A banner is `inset-inline: 0` with no width cap of any kind, so a 16:9 video
+ * across a 1440px viewport computes to 772px tall — a "notification bar" filling
+ * most of the screen. The cap is expressed as a width derived from a height,
+ * because constraining the width is what keeps the ratio exact; a `max-height`
+ * against a definite width would simply distort the box.
+ */
+.popkit-popup__content :is(img, video) {
+	max-width: 100%;
+	height: auto;
+}
+
+.popkit-popup__content iframe {
+	display: block;
+	max-width: 100%;
+	margin-inline: auto;
+
+	/*
+	 * The user agent gives an iframe a 2px inset border. WordPress's oEmbed HTML
+	 * happens to carry `frameborder="0"`, which hides that — but frameborder is
+	 * obsolete and is not something to depend on.
+	 */
+	border: 0;
+}
+
+.popkit-popup__content
+	:is(
+		iframe[src*="youtube.com/embed/"],
+		iframe[src*="youtube-nocookie.com/embed/"],
+		iframe[src*="player.vimeo.com/video/"]
+	) {
+	width: 100%;
+	height: auto;
+	aspect-ratio: 16 / 9;
+}
+
+/*
+ * `min()` keeps the container's own width as the hard bound, so this only ever
+ * makes the embed smaller. `lower_third` sits in a band a third of the viewport
+ * tall, so it takes a tighter allowance of its own rather than scrolling a video
+ * that was sized for a full-height bar.
+ */
+.popkit-popup--banner .popkit-popup__content iframe {
+	max-width: min(100%, calc(var(--popkit-embed-max-block-size) * 16 / 9));
 }
 
 /*

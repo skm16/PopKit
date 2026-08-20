@@ -29,6 +29,10 @@
  *   the only Composer dependencies are development tools.
  * - `src/` — sources for `dist/`. Shipping both doubles the download to no end.
  * - `node_modules/`, `tests/`, `docs/`, `tools/`, `artifacts/` — development.
+ * - `README.md`, `CONTRIBUTING.md`, `LICENSE.md`, `LICENSE-MIT` — GitHub-facing.
+ *   A WordPress distribution reads `readme.txt` and the `License:` header, not
+ *   these; `LICENSE-GPL` ships (renamed to `LICENSE`, see `COPY_AS` below)
+ *   because that is the license the header promises.
  * - Every dotfile. WordPress.org rejects hidden files outright.
  *
  * ## The build has to be current
@@ -74,16 +78,35 @@ const STAGE_ONLY = process.argv.slice( 2 ).includes( '--no-zip' );
  *
  * Directories are copied whole. Files are copied individually. Anything not
  * named here is absent from the archive by construction.
+ *
+ * `LICENSE-GPL` ships as `LICENSE` — the plugin is dual-licensed (see
+ * LICENSE.md at the repository root), but a WordPress distribution's
+ * `License:` header names GPL-2.0-or-later specifically, so the license text
+ * inside the package is the one that header promises. `COPY_AS` below is
+ * what renames it; MIT's text stays in the GitHub repository rather than in
+ * every installed copy of the plugin.
  */
 const SHIPPED = [
 	'popkit.php',
 	'uninstall.php',
 	'readme.txt',
-	'LICENSE',
+	'LICENSE-GPL',
 	'includes',
 	'dist',
 	'languages',
 ];
+
+/**
+ * Renames applied to entries in `SHIPPED` as they're staged.
+ *
+ * Only files are renamed; a directory always keeps its name so paths inside
+ * it stay predictable.
+ *
+ * @type {Object<string, string>}
+ */
+const COPY_AS = {
+	'LICENSE-GPL': 'LICENSE',
+};
 
 /**
  * Files that must exist after the build, or the archive is not shippable.
@@ -225,7 +248,9 @@ for ( const entry of SHIPPED ) {
 		);
 	}
 
-	total += copyInto( source, path.join( STAGE, entry ) );
+	const destination = path.join( STAGE, COPY_AS[ entry ] ?? entry );
+
+	total += copyInto( source, destination );
 }
 
 say( `staged ${ total } files` );
@@ -249,22 +274,79 @@ if ( STAGE_ONLY ) {
 }
 
 /*
- * PowerShell's Compress-Archive rather than a zip dependency: it is present on
- * every supported Windows and adding a packaging library to devDependencies to
- * produce one file is not a trade worth making. `-Path <dir>` includes the
- * directory itself, which is the top-level `popkit/` the archive needs.
+ * .NET's ZipFile API, driven from PowerShell rather than through
+ * Compress-Archive.
+ *
+ * Compress-Archive was tried first and produces a broken archive: it stores
+ * entry names with a backslash separator — `popkit\popkit.php` as one literal
+ * path string, not `popkit/popkit.php`. Info-Zip's CLI unzipper normalizes that
+ * on the way in (with a warning), and so does Windows Explorer's built-in
+ * unzip, which is exactly why this shipped for a while without anyone
+ * noticing. WordPress's own unzipper does not normalize it. `ZipArchive` and
+ * the PclZip fallback both trust the stored separator literally, so the
+ * archive extracts as a single oddly-named file with no real `popkit/`
+ * directory, WordPress looks for `popkit/popkit.php` afterward, and activation
+ * fails with "Plugin file does not exist." `tools/plugin-check.mjs` never
+ * catches this either, because it scans the staged directory, not the
+ * compressed archive — the one artifact this bug actually lives in.
+ *
+ * So entries are added one at a time with an explicit forward-slash name
+ * (`[System.IO.Path]::GetRelativePath` returns backslashes on Windows;
+ * `.Replace('\', '/')` is applied to every one before it is used as the zip
+ * entry name), rather than trusting either cmdlet to store the tree in a way a
+ * PHP unzipper can read back.
  */
 say( 'compressing…' );
+
+const files = [];
+
+const collect = ( dir ) => {
+	for ( const entry of fs.readdirSync( dir, { withFileTypes: true } ) ) {
+		const full = path.join( dir, entry.name );
+
+		if ( entry.isDirectory() ) {
+			collect( full );
+		} else {
+			files.push( full );
+		}
+	}
+};
+
+collect( STAGE );
+
+const entries = files
+	.map( ( file ) => {
+		const relative = path
+			.relative( BUILD, file )
+			.split( path.sep )
+			.join( '/' );
+
+		return `@{Source='${ file }'; Entry='${ relative }'}`;
+	} )
+	.join( ',' );
+
+const script = `
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+if (Test-Path '${ ZIP }') { Remove-Item '${ ZIP }' -Force }
+$zip = [System.IO.Compression.ZipFile]::Open('${ ZIP }', [System.IO.Compression.ZipArchiveMode]::Create)
+try {
+	foreach ($file in @(${ entries })) {
+		[System.IO.Compression.ZipFileExtensions]::CreateEntryFromFile(
+			$zip, $file.Source, $file.Entry,
+			[System.IO.Compression.CompressionLevel]::Optimal
+		) | Out-Null
+	}
+} finally {
+	$zip.Dispose()
+}
+`;
 
 try {
 	execFileSync(
 		'powershell.exe',
-		[
-			'-NoProfile',
-			'-NonInteractive',
-			'-Command',
-			`Compress-Archive -Path '${ STAGE }' -DestinationPath '${ ZIP }' -Force`,
-		],
+		[ '-NoProfile', '-NonInteractive', '-Command', script ],
 		{ stdio: 'pipe' }
 	);
 } catch ( error ) {
@@ -273,6 +355,61 @@ try {
 
 if ( ! fs.existsSync( ZIP ) ) {
 	fail( 'the archive was not written.' );
+}
+
+/*
+ * The bug this whole rewrite exists for, checked directly rather than trusted
+ * to have been fixed. A regression back to backslash-separated entries would
+ * otherwise ship silently — nothing installs the archive as part of this
+ * build, so nothing else would notice. Read back through the same
+ * ZipArchive API that wrote it, rather than pattern-matching the compressed
+ * bytes, which would be reading compressed data as if it were text.
+ */
+say( 'verifying entry names…' );
+
+let entryNames;
+
+try {
+	const listScript = `
+$ErrorActionPreference = 'Stop'
+Add-Type -AssemblyName System.IO.Compression.FileSystem
+$zip = [System.IO.Compression.ZipFile]::OpenRead('${ ZIP }')
+try {
+	$zip.Entries | ForEach-Object { $_.FullName }
+} finally {
+	$zip.Dispose()
+}
+`;
+
+	entryNames = execFileSync(
+		'powershell.exe',
+		[ '-NoProfile', '-NonInteractive', '-Command', listScript ],
+		{ encoding: 'utf8' }
+	)
+		.split( /\r?\n/ )
+		.filter( Boolean );
+} catch ( error ) {
+	fail(
+		`could not read back the archive to verify it:\n${
+			error.stderr ?? error.message
+		}`
+	);
+}
+
+const badEntries = entryNames.filter( ( name ) => name.includes( '\\' ) );
+
+if ( badEntries.length > 0 ) {
+	fail(
+		`the archive contains ${ badEntries.length } backslash-separated entry name(s), e.g. "${ badEntries[ 0 ] }". ` +
+			'WordPress cannot extract these correctly — see the comment above the compression step.'
+	);
+}
+
+if ( ! entryNames.includes( 'popkit/popkit.php' ) ) {
+	fail(
+		'the archive does not contain "popkit/popkit.php" as a forward-slash ' +
+			'path. WordPress would fail to activate it with "Plugin file does not exist."'
+	);
 }
 
 const bytes = fs.statSync( ZIP ).size;

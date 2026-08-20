@@ -9,7 +9,12 @@
 		"modal",
 		"accessibility"
 	],
-	"license": "GPL-2.0-or-later",
+	"license": "GPL-2.0-or-later OR MIT",
+	"homepage": "https://github.com/skm16/PopKit",
+	"support": {
+		"issues": "https://github.com/skm16/PopKit/issues",
+		"source": "https://github.com/skm16/PopKit"
+	},
 	"require": {
 		"php": ">=8.1"
 	},

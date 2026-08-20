@@ -1,5 +1,5 @@
 === PopKit ===
-Contributors: seankyleandmanley
+Contributors: skm16
 Tags: popup, modal, accessibility, banner, newsletter
 Requires at least: 6.5
 Tested up to: 7.0

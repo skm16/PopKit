@@ -11,8 +11,8 @@ require violating one, stop and ask rather than working around it.
 non-profit sites in the rare disease space. Positioned against Popup Maker on
 weight and accessibility, not on feature count.
 
-Slug: `popkit` (placeholder — confirm availability before first commit).
-All prefixes derive from it: `popkit_`, `POPKIT_`, `Popkit\`, `--popkit-`, `.popkit-`.
+Slug: `popkit`. All prefixes derive from it: `popkit_`, `POPKIT_`, `Popkit\`,
+`--popkit-`, `.popkit-`.
 
 **Minimum supported:** WordPress 6.5, PHP 8.1.
 Use PHP 8.1 language features freely — enums, readonly properties, first-class

@@ -13,7 +13,7 @@
  * @package Popkit
  * @author  Sean Roberts
  * @license GPL-2.0-or-later
- * @link    https://github.com/skm16/skm-popups
+ * @link    https://github.com/skm16/PopKit
  *
  * The display name is "PopKit". The text domain, the slug, the option and meta
  * keys, the CSS class prefix and the PHP namespace all stay lowercase `popkit`
@@ -22,9 +22,22 @@
  * is already written into stored data or into translations. Capitalization here
  * is presentation.
  *
+ * PopKit is dual-licensed: GPL-2.0-or-later (the license field a few lines
+ * below, and the one every WordPress distribution of it carries) or MIT, at
+ * your option — see LICENSE.md at the repository root. That field has to name
+ * a single SPDX identifier for tooling that parses plugin headers, so it names
+ * the one WordPress itself requires; it is not the whole story.
+ *
+ * Note for anyone editing this comment block: do not spell out the license
+ * header field's own name followed immediately by a colon anywhere above the
+ * `@wordpress-plugin` block. Plugin Check's readme-vs-header check greps this
+ * whole file for the first line matching that shape and takes it as the
+ * declared license — a mention in prose above the real field wins over the
+ * field itself and gets misread as a mismatch against readme.txt.
+ *
  * @wordpress-plugin
  * Plugin Name:       PopKit
- * Plugin URI:        https://github.com/skm16/skm-popups
+ * Plugin URI:        https://github.com/skm16/PopKit
  * Description:       Accessible, lightweight popups. Native dialogs, full keyboard and screen reader support, cache-safe targeting, and no jQuery.
  * Version:           0.2.0
  * Requires at least: 6.5

@@ -1,9 +1,18 @@
 {
 	"name": "popkit",
-	"version": "0.1.0",
+	"version": "0.2.0",
 	"private": true,
-	"license": "GPL-2.0-or-later",
+	"license": "(GPL-2.0-or-later OR MIT)",
 	"description": "An accessible, lean WordPress popup plugin. Modals and inline banners, cache-safe by construction.",
+	"homepage": "https://github.com/skm16/PopKit",
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/skm16/PopKit.git"
+	},
+	"bugs": {
+		"url": "https://github.com/skm16/PopKit/issues"
+	},
+	"author": "Sean Roberts",
 	"keywords": [
 		"wordpress",
 		"wordpress-plugin",

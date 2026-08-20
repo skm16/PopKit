@@ -1,19 +1,32 @@
 # End-to-end tests
 
-Playwright against a real WordPress install. **Not wp-env** — see
-[Why not wp-env](#why-not-wp-env). The instance is a stock WordPress 6.5.5
-served by PHP's built-in server, provisioned and seeded by scripts that live
-outside this repository.
+Playwright against a real WordPress install.
 
-## Run
+**If you're contributing:** use `npm run env:start` (wp-env/Docker), then
+`npm run test:e2e`. That's what CI runs, it works on any machine with Docker,
+and it needs nothing else in this file.
+
+**Everything below this point** describes one maintainer's personal Windows
+dev setup — a WordPress instance served by PHP's built-in server outside
+this repository, provisioned and seeded by scripts that also live outside
+it, for a machine where `wp-env` couldn't reach Docker Hub reliably (see
+[Why not wp-env](#why-not-wp-env)). It's kept here because the reasoning in
+it (seed/reset semantics, why leftover fixtures corrupt assertions, the
+Windows `MAX_PATH` issue) is useful even if you never run this exact
+harness. `playwright.config.js` only engages it when `POPKIT_E2E_DIR` is
+set — unset, which is the case for every contributor and for CI, the suite
+runs against `WP_BASE_URL` exactly as the wp-env path expects.
+
+## Run (this harness)
 
 ```bash
 npm run test:e2e
 ```
 
-That is the whole thing. Playwright's `webServer` block starts the instance if
-nothing is answering on the port, provisioning it first if it does not exist
-yet, and stops it when the run finishes. Nothing needs to be started by hand.
+With `POPKIT_E2E_DIR` set, that is the whole thing: Playwright's `webServer`
+block starts the instance if nothing is answering on the port, provisioning
+it first if it does not exist yet, and stops it when the run finishes.
+Nothing needs to be started by hand.
 
 Useful variations:
 
@@ -35,19 +48,14 @@ npx playwright show-report                 # open the last HTML report
 | Database | `popkit_e2e` on `127.0.0.1:10240`, prefix `pke2e_` |
 | Permalinks | `/%postname%/` |
 | Site timezone | `America/New_York` |
-| Harness | `<scratchpad>/e2e-site/` |
+| Harness | `$POPKIT_E2E_DIR` |
 | Docroot | `C:/tmp/popkit-e2e/wordpress` |
 
-The harness directory is:
-
-```
-/path/to/e2e-site
-```
-
-`playwright.config.js` hardcodes that path and accepts `POPKIT_E2E_DIR` as an
-override. If the directory is missing the config declares no `webServer` at all
-and the suite runs against `WP_BASE_URL`, so the file stays loadable on a
-machine that has never provisioned the instance.
+There is no default harness directory — `playwright.config.js` reads
+`POPKIT_E2E_DIR` and, if it is unset, declares no `webServer` at all and the
+suite runs against `WP_BASE_URL`. Point `POPKIT_E2E_DIR` at wherever you keep
+the provisioning scripts described below if you're using this harness; every
+command in the rest of this file assumes it's set and refers to it as `$E2E`.
 
 **MySQL comes from Local.** Port 10240 is the Local app's MySQL for the
 site under test. Local has to be running or the database is unreachable — the
@@ -401,16 +409,20 @@ directory. Only the third-party tree lives at the short path.
 
 ## Why not wp-env
 
-`npx wp-env start` cannot build its images on this network. The wp-env Dockerfile
-runs an unauthenticated `composer global require`, which returns HTTP 429 from
-`codeload.github.com`. Retrying does not help.
+CI uses wp-env successfully (`.github/workflows/ci.yml`), and it's the
+supported path for everyone else — use it. This section explains why one
+maintainer's local machine doesn't, which is a network problem specific to
+that machine rather than anything wrong with `.wp-env.json` or a reason to
+avoid wp-env yourself.
 
-`.wp-env.json` is still in the repository and is still correct; the
-`npm run env:start` and `env:stop` scripts simply do not work here. If the
-network situation changes, point `WP_BASE_URL` at `http://localhost:8889` and the
-suite runs against wp-env unchanged — the config prefers an explicit
-`WP_BASE_URL` over its own default, and `reuseExistingServer` leaves a running
-environment alone.
+On that machine, `npx wp-env start` could not build its images: the wp-env
+Dockerfile runs an unauthenticated `composer global require`, which returned
+HTTP 429 from `codeload.github.com`, and retrying did not help.
+
+`.wp-env.json` is correct and is what CI uses. Point `WP_BASE_URL` at
+`http://localhost:8889` and this suite runs against wp-env unchanged — the
+config prefers an explicit `WP_BASE_URL` over its own default, and
+`reuseExistingServer` leaves a running environment alone.
 
 What is lost by not using wp-env, and worth knowing:
 

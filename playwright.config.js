@@ -29,14 +29,15 @@ const { defineConfig, devices } = require( '@playwright/test' );
  * Where the harness that stands up the WordPress instance lives.
  *
  * It sits outside the repository on purpose: it unpacks a WordPress release and
- * writes a database, neither of which belongs in a plugin's working tree.
- * Override with `POPKIT_E2E_DIR`. When the directory is absent — a fresh
- * checkout on another machine — no `webServer` is declared and the suite simply
- * runs against `WP_BASE_URL`, so this file stays loadable everywhere.
+ * writes a database, neither of which belongs in a plugin's working tree. There
+ * is no default — set `POPKIT_E2E_DIR` if you use this harness (see
+ * `tests/e2e/README.md`; it is one maintainer's personal Windows setup, not the
+ * supported path). Without it, no `webServer` is declared and the suite simply
+ * runs against `WP_BASE_URL`, which is how `npm run env:start` + `npm run
+ * test:e2e` — the path CI uses — reaches this file: wp-env owns startup, and
+ * this config only ever points Playwright at whatever is already listening.
  */
-const E2E_DIR =
-	process.env.POPKIT_E2E_DIR ||
-	'/path/to/e2e-site';
+const E2E_DIR = process.env.POPKIT_E2E_DIR || '';
 
 const SERVE_SCRIPT = path.join( E2E_DIR, 'serve.mjs' );
 const HAS_HARNESS = fs.existsSync( SERVE_SCRIPT );

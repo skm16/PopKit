@@ -21,7 +21,7 @@ msgstr ""
 
 #. Plugin URI of the plugin
 #: popkit.php
-msgid "https://github.com/skm16/skm-popups"
+msgid "https://github.com/skm16/PopKit"
 msgstr ""
 
 #. Description of the plugin

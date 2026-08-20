@@ -27,13 +27,13 @@ keyboard, and is undiscoverable by assistive technology, so it is offered as an
 *additional* way to dismiss a popup and never as the only one.
 
 * Modals are the native `<dialog>` element opened with `showModal()`, so Escape
-  closes, focus is contained, and the page behind is inert — all from the
+  closes, focus is contained, and the page behind is inert, all from the
   platform rather than from JavaScript that has to be maintained.
-* Focus returns to whatever opened the popup. When nothing did — a page-load
-  trigger, say — it returns to wherever it was.
+* Focus returns to whatever opened the popup. When nothing did (a page-load
+  trigger, say) it returns to wherever it was.
 * A form field is never focused on open. Focus lands on the dialog or its
   heading, so a screen reader announces what appeared before what to type.
-* The popup is named by its own heading — by reference when PopKit anchored
+* The popup is named by its own heading: by reference when PopKit anchored
   that heading itself, and by the heading's text when you gave it an HTML
   Anchor, so a matching anchor elsewhere on the page can never name the popup
   with somebody else's words. With no heading, the editor warns, because a
@@ -52,21 +52,21 @@ A popup plugin that decides what to show by inspecting the visitor cannot work
 behind a page cache: the first visitor's popup gets cached and served to
 everybody. PopKit splits the decision instead. The server decides only what the
 *URL* implies and emits byte-identical HTML for every visitor; anything that
-depends on the person — login state, device width, referrer, campaign
-parameters, visit history — is decided in the browser.
+depends on the person, such as login state, device width, referrer, campaign
+parameters, or visit history, is decided in the browser.
 
 Nothing visitor-varying is ever printed into a cached page. There is no
 server-rendered timestamp, no login flag, no user ID.
 
 = Lean =
 
-* `dist/frontend.js` — 6.25 KB gzipped, against an enforced 8 KB budget
-* `dist/frontend.css` — 1.63 KB gzipped, against an enforced 4 KB budget
+* `dist/frontend.js`: 6.25 KB gzipped, against an enforced 8 KB budget
+* `dist/frontend.css`: 1.63 KB gzipped, against an enforced 4 KB budget
 
 Those are build-time assertions, not aspirations: `npm run size` fails the build
 if either is exceeded. No jQuery, no framework, no external requests.
 
-Nothing is enqueued on a page where no popup survives targeting — no script, no
+Nothing is enqueued on a page where no popup survives targeting: no script, no
 stylesheet, no configuration JSON, no markup.
 
 = Targeting =
@@ -74,12 +74,12 @@ stylesheet, no configuration JSON, no markup.
 Rules are grouped. Rules inside a group must all match; any one group matching
 is enough. Twelve conditions ship:
 
-* **Content** — post type, specific posts, taxonomy term, front page, 404 page,
+* **Content**: post type, specific posts, taxonomy term, front page, 404 page,
   page template, URL path
-* **Visitor** — device width, login state, referrer, campaign parameter, visit
+* **Visitor**: device width, login state, referrer, campaign parameter, visit
   history
 
-URL matching uses a closed four-mode language — exact, prefix, contains, glob —
+URL matching uses a closed four-mode language (exact, prefix, contains, glob)
 rather than accepting a regular expression. Neither PCRE nor a JavaScript engine
 offers a dependable per-match time bound, so a plugin that compiled an author's
 pattern could not honestly promise that matching a URL terminates.
@@ -88,16 +88,16 @@ pattern could not honestly promise that matching a URL terminates.
 
 Two layouts. A **modal** is a native dialog, centered or near the top. A
 **notification bar** is a fixed strip that leaves the page behind it usable, and
-it can sit at the top of the window, at the bottom, or as a **lower third** —
+it can sit at the top of the window, at the bottom, or as a **lower third**,
 the broadcast-style band two thirds of the way down.
 
-Four themes ship — light, dark, bordered, and inherit, which follows the active
+Four themes ship: light, dark, bordered, and inherit, which follows the active
 site theme's own palette. Any of them can be adjusted per popup: background,
 text, link and border colors, plus border width, corner rounding, font and text
 size.
 
 Colors are hex values and everything else is a named step rather than a
-measurement — *thin*, *rounded*, *large*. That is deliberate. Nothing you choose
+measurement: *thin*, *rounded*, *large*. That is deliberate. Nothing you choose
 is ever handed to the browser as CSS to be parsed, and what a step looks like
 stays in the stylesheet, so a future release can retune it without rewriting
 popups you have already published.
@@ -127,8 +127,8 @@ values so reactivating restores the popup exactly.
 3. Go to **Popups > Add Popup**, write the content as blocks, and configure
    targeting, triggers, schedule, frequency and appearance in the sidebar.
 
-**Running Classic Editor?** Then so are your popups. PopKit follows whichever
-editor your site already uses and renders the same five panels either way — as
+If your site runs Classic Editor, so do your popups. PopKit follows whichever
+editor your site already uses and renders the same five panels either way, as
 sidebar panels in the block editor, or as meta boxes in the classic one. It
 registers no editor filter of its own, so your configuration is not just
 honored, it is untouched.
@@ -148,17 +148,17 @@ be added by hand.
 Everything else PopKit serves is safe to cache and is identical for every
 visitor.
 
-* **WP Rocket** — the path is excluded automatically by its REST handling; no
+* **WP Rocket**: the path is excluded automatically by its REST handling; no
   change needed unless "Cache REST API" has been forced on.
-* **LiteSpeed Cache** — add `/wp-json/popkit/v1/context` to
+* **LiteSpeed Cache**: add `/wp-json/popkit/v1/context` to
   *Cache > Excludes > Do Not Cache URIs*.
-* **W3 Total Cache** — add the path under *Page Cache > Never cache the
+* **W3 Total Cache**: add the path under *Page Cache > Never cache the
   following pages*.
-* **WP Super Cache** — REST responses are not page-cached by default; no change
+* **WP Super Cache**: REST responses are not page-cached by default; no change
   needed.
-* **Cloudflare** — the default rules do not cache `/wp-json/`. If a Cache Rule
+* **Cloudflare**: the default rules do not cache `/wp-json/`. If a Cache Rule
   has been added that does, exclude this path from it.
-* **Nginx FastCGI cache / Varnish** — most WordPress recipes already bypass
+* **Nginx FastCGI cache / Varnish**: most WordPress recipes already bypass
   `/wp-json/`. Confirm yours does.
 
 If the endpoint is cached, popups using login state, or a schedule in the
@@ -177,17 +177,17 @@ be excluded.
 = Why is there no option to hide the close button? =
 
 Because there is no accessible way to offer one. A popup with no visible close
-button can only be dismissed by an overlay click or the Escape key — neither of
-which has an accessible name, is reachable by keyboard in the case of the
-overlay, or is discoverable by a screen reader user. Both remain available as
-additional ways to dismiss a popup.
+button can only be dismissed by an overlay click or the Escape key, and neither
+has an accessible name, is reachable by keyboard in the case of the overlay, or
+is discoverable by a screen reader user. Both remain available as additional
+ways to dismiss a popup.
 
 = Can I use a regular expression for URL targeting? =
 
 No, and this is deliberate. Neither PCRE nor a JavaScript engine offers a
 dependable per-match wall-clock bound, so a plugin that compiled an author's
 pattern could not honestly claim that matching a URL terminates. The four modes
-provided — exact, prefix, contains, glob — cover the cases regular expressions
+provided (exact, prefix, contains, glob) cover the cases regular expressions
 were being used for, and match in linear time.
 
 = Does it load anything on pages with no popup? =
@@ -198,7 +198,7 @@ no script tag, no stylesheet, no inline configuration, no markup.
 = Can I put a YouTube or Vimeo video in a popup? =
 
 Yes. Paste the video's URL on its own line, the way you would anywhere else in
-WordPress — the block editor's Embed block and the classic editor's plain URL
+WordPress. The block editor's Embed block and the classic editor's plain URL
 both work, and you do not need an embed code.
 
 The video is sized to the popup and keeps its 16:9 shape. In a notification bar
@@ -208,11 +208,11 @@ strip. Ordinary widescreen videos from both providers are handled; a portrait
 video, such as a Short, is shown letterboxed inside a 16:9 frame rather than in
 its own shape.
 
-Embeds that are not video — a map, a calendar, a playlist — are kept inside the
+Embeds that are not video (a map, a calendar, a playlist) are kept inside the
 popup's width but are otherwise left in whatever shape they came in.
 
 Closing the popup stops the video. That is worth saying because it does not
-happen by itself — a browser does not pause a video just because the thing
+happen by itself: a browser does not pause a video just because the thing
 containing it was hidden, so without this a closed popup would go on playing
 audio with no player on screen and nothing left to press. Reopening the popup
 brings the video back, from the start.
@@ -229,8 +229,8 @@ depend on which screen saved it last.
 
 To override your site's choice for popups only:
 
-`add_filter( 'popkit_use_block_editor', '__return_true' );`  — always block editor
-`add_filter( 'popkit_use_block_editor', '__return_false' );` — always classic editor
+`add_filter( 'popkit_use_block_editor', '__return_true' );`  (always block editor)
+`add_filter( 'popkit_use_block_editor', '__return_false' );` (always classic editor)
 
 Leave the filter alone and PopKit adds no editor filters at all.
 
@@ -238,7 +238,7 @@ Leave the filter alone and PopKit adds no editor filters at all.
 
 You can author as many as you like. A single pageview considers **100 published
 popups**, the oldest 100 by publish order, and that limit is applied by the
-database before any targeting is evaluated — so on a site with more than 100
+database before any targeting is evaluated, so on a site with more than 100
 published popups, the ones past that point cannot appear on any page, whatever
 their targeting says. The most recently published are the ones that lose.
 
@@ -247,7 +247,7 @@ appears on the Popups screens saying how many popups are dark and what to do
 about it. Unpublishing or trashing popups you no longer need brings the rest back
 immediately.
 
-Drafted, scheduled and trashed popups do not count — only published ones.
+Drafted, scheduled and trashed popups do not count; only published ones do.
 
 Developers: the candidate query runs with `suppress_filters` false, so
 `pre_get_posts` can raise the bound. A filter that does must keep the query to
@@ -256,24 +256,24 @@ being identical for every visitor and the plugin is no longer cache-safe.
 
 = What happens to my popups if I uninstall it? =
 
-They are left alone. Uninstalling removes nothing by default — popups are
+They are left alone. Uninstalling removes nothing by default: popups are
 authored content, and deleting a site's content because a plugin was removed is
 not a decision a plugin should make silently.
 
-To opt in to full removal, go to **Popups → Settings** and tick *Delete all
+To opt in to full removal, go to **Popups > Settings** and tick *Delete all
 PopKit data when the plugin is deleted* before deleting the plugin. That screen
 needs the `manage_options` capability: it authorizes permanently deleting every
 popup on the site, so someone who can write popups cannot arm it on their own.
 
 = Does it send anything to an external service? =
 
-No. PopKit makes no external requests of any kind — no analytics, no fonts, no
+No. PopKit makes no external requests of any kind: no analytics, no fonts, no
 CDN, no phone-home, no update check beyond WordPress's own.
 
 Content you put *inside* a popup is a separate matter, and worth being clear
 about. If you embed a YouTube or Vimeo video, the visitor's browser loads that
 video from YouTube or Vimeo, and that provider can set cookies and see the
-request — exactly as it would for the same video embedded in a post or a page.
+request, exactly as it would for the same video embedded in a post or a page.
 WordPress resolves the embed, not PopKit. If that matters for your site, it
 matters equally everywhere else you embed, and the usual answers apply.
 
@@ -291,9 +291,9 @@ actually needs it, and only for the fields that popup needs.
 
 **What it returns.** At most two values, and only those the client asked for:
 
-* `time` — the server's current time in epoch milliseconds. Requested when a
+* `time`: the server's current time in epoch milliseconds. Requested when a
   popup has a schedule, so the browser can correct a wrong device clock.
-* `user.state` — the string `"logged_in"` or `"logged_out"`. Requested when a
+* `user.state`: the string `"logged_in"` or `"logged_out"`. Requested when a
   popup targets login state.
 
 **What it does not return.** No user ID, no username, no display name, no email
@@ -313,11 +313,11 @@ transient, no user meta, no database write of any kind.
 = What is stored in the visitor's browser =
 
 Frequency capping needs to remember that a popup was shown. Depending on the
-frequency mode a popup uses, PopKit writes one key per popup — `popkit:seen:{id}`
-— to:
+frequency mode a popup uses, PopKit writes one key per popup, `popkit:seen:{id}`,
+to:
 
-* `sessionStorage` — for "once per session", cleared when the tab closes.
-* `localStorage` — for "once every so many days" and "once, ever".
+* `sessionStorage`: for "once per session", cleared when the tab closes.
+* `localStorage`: for "once every so many days" and "once, ever".
 
 The stored value holds two things: the time the popup was last opened, and
 whether the visitor completed its purpose rather than merely closing it. No
@@ -331,7 +331,7 @@ Popups using the "every time" frequency mode read and write nothing at all.
 Popups are a custom post type, with their configuration in post meta. That is
 authored content and is treated as such: uninstalling the plugin leaves it in
 place unless *Delete all PopKit data when the plugin is deleted* has been ticked
-under **Popups → Settings**.
+under **Popups > Settings**.
 
 PopKit records nothing about who saw a popup, when, or whether they interacted
 with it. There is no analytics table and no event log.
@@ -343,31 +343,31 @@ accessibility behavior is covered by automated tests rather than asserted here.
 
 = Criteria met =
 
-* **Keyboard navigation** — every control is reachable and operable by keyboard.
+* **Keyboard navigation**: every control is reachable and operable by keyboard.
   Modals contain focus while open, Escape closes them, and focus returns to the
   element that opened the popup.
-* **Controls** — the close control is a real `<button>` with a text accessible
+* **Controls**: the close control is a real `<button>` with a text accessible
   name, not a `<span>`, an icon font, or a bare multiplication sign. Its hit
   area is at least 44x44 CSS pixels in every theme and both layouts.
-* **Skip links and landmarks** — the banner layout is a labeled `region`
+* **Skip links and landmarks**: the banner layout is a labeled `region`
   landmark. It is not announced as a dialog, because the page behind it stays
   usable.
-* **Headings** — the popup's accessible name comes from its own heading,
+* **Headings**: the popup's accessible name comes from its own heading,
   falling back to the post title. A heading PopKit anchored is referenced with
   `aria-labelledby`; a heading you anchored yourself is named by its text
   instead, because an anchor PopKit did not create may also exist on the page
   behind the popup, and the page's copy would win. The editor warns when a popup
   would be announced only as "Popup".
-* **Contrast** — shipped themes meet WCAG 2.2 AA in both layouts: 4.5:1 for body
+* **Contrast**: shipped themes meet WCAG 2.2 AA in both layouts: 4.5:1 for body
   text and 3:1 for interface boundaries. Contrast is verified by measuring
   colors as a browser actually renders them, not by reading the stylesheet.
-* **Images of text** — none are used.
-* **Media** — PopKit ships no audio or video and adds no autoplaying media. A
+* **Images of text**: none are used.
+* **Media**: PopKit ships no audio or video and adds no autoplaying media. A
   video you embed yourself is sized to fit the popup and keeps its shape, but it
   is the provider's player, and what it does is the provider's business.
-* **Reduced motion** — `prefers-reduced-motion: reduce` makes transitions
+* **Reduced motion**: `prefers-reduced-motion: reduce` makes transitions
   instant rather than shortened.
-* **Forced colors** — the focus indicator is an `outline`, which forced-colors
+* **Forced colors**: the focus indicator is an `outline`, which forced-colors
   mode preserves. The unthemed default uses the user agent's own `Canvas` and
   `CanvasText`, which follow the platform's own settings.
 
@@ -376,8 +376,8 @@ accessibility behavior is covered by automated tests rather than asserted here.
 Popup *content* is authored with blocks, and PopKit cannot make an inaccessible
 block accessible. An image without alternative text inside a popup is still an
 image without alternative text. The editor warns about the popup-level problems
-it can see — a missing accessible name, a schedule that has already expired, a
-targeting set that can never match, and a rule whose condition is unavailable —
+it can see (a missing accessible name, a schedule that has already expired, a
+targeting set that can never match, and a rule whose condition is unavailable)
 and the block editor's own checks cover the content.
 
 == Screenshots ==
@@ -408,7 +408,7 @@ and the block editor's own checks cover the content.
 * Added a **lower third** position for the notification bar layout.
 * A notification bar pinned to the top or the bottom can now **move the page out
   of the way** instead of lying over it, so nothing is covered. Existing bars are
-  unaffected — lying over the page stays the default. A theme's own fixed header
+  unaffected: lying over the page stays the default. A theme's own fixed header
   is positioned against the window rather than the page, so it stays put either
   way.
 * Settings now read as sentences rather than as stored values. Where the editors
@@ -416,8 +416,8 @@ and the block editor's own checks cover the content.
   what those mean. Conditions contributed by other plugins can supply their own
   wording through a new `enum_labels` key in the field schema; one that does not
   behaves exactly as before.
-* Targeting now states its scope outright — "Everywhere on the site" or "Only
-  where these rules match" — instead of leaving an empty rule list to be read as
+* Targeting now states its scope outright, "Everywhere on the site" or "Only
+  where these rules match", instead of leaving an empty rule list to be read as
   either "everywhere" or "switched off".
 * Fixed appearance controls overflowing the sidebar and pushing a horizontal
   scrollbar onto the admin.

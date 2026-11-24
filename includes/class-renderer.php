@@ -462,7 +462,85 @@ final class Renderer {
 		$content = (string) apply_filters( 'the_content', $popup->post_content );
 
 		// What the_content() does, so a CDATA close in the content cannot end one early.
-		return str_replace( ']]>', ']]&gt;', $content );
+		return str_replace( ']]>', ']]&gt;', self::unwrap_image_paragraphs( $content ) );
+	}
+
+	/**
+	 * Removes the `<p>` that `wpautop` wraps around an image-only line.
+	 *
+	 * Classic content such as `<a href="…"><img …></a>` comes back from
+	 * `the_content` as `<p><a …><img …></a></p>`, and the paragraph adds margins
+	 * and a text baseline under the image that an image-only popup does not want.
+	 *
+	 * Only the bare `<p>` that `wpautop` writes is considered. A paragraph the
+	 * author wrote with attributes of their own is left alone. Searched with
+	 * string functions rather than a pattern, for the reason given on
+	 * {@see self::heading_text()}.
+	 *
+	 * @since 0.3.0
+	 *
+	 * @param string $html Rendered content.
+	 * @return string Content with image-only paragraphs unwrapped.
+	 */
+	private static function unwrap_image_paragraphs( string $html ): string {
+		$offset = 0;
+
+		while ( true ) {
+			$start = strpos( $html, '<p>', $offset );
+			$end   = false === $start ? false : strpos( $html, '</p>', $start );
+
+			if ( false === $end ) {
+				return $html;
+			}
+
+			$inner = substr( $html, $start + 3, $end - $start - 3 );
+
+			if ( ! self::is_image_only( $inner ) ) {
+				$offset = $end + 4;
+				continue;
+			}
+
+			$inner  = trim( $inner );
+			$html   = substr_replace( $html, $inner, $start, $end + 4 - $start );
+			$offset = $start + strlen( $inner );
+		}
+	}
+
+	/**
+	 * Whether a fragment holds nothing but images, each optionally in a link.
+	 *
+	 * @since 0.3.0
+	 *
+	 * @param string $html Fragment.
+	 * @return bool True for one or more images with only whitespace around them.
+	 */
+	private static function is_image_only( string $html ): bool {
+		$processor = new WP_HTML_Tag_Processor( $html );
+		$images    = 0;
+
+		while ( $processor->next_token() ) {
+			$type = $processor->get_token_type();
+
+			if ( '#text' === $type ) {
+				if ( '' !== trim( $processor->get_modifiable_text() ) ) {
+					return false;
+				}
+
+				continue;
+			}
+
+			if ( '#tag' !== $type ) {
+				return false;
+			}
+
+			if ( 'IMG' === $processor->get_tag() ) {
+				++$images;
+			} elseif ( 'A' !== $processor->get_tag() ) {
+				return false;
+			}
+		}
+
+		return $images > 0 && ! $processor->paused_at_incomplete_token();
 	}
 
 	/**

@@ -457,7 +457,7 @@ final class Test_Popkit_Meta extends WP_UnitTestCase {
 				'A reset_on_convert key survived sanitization. It was replaced by on_convert because "reset" described the inverse of the useful behavior: it would clear the suppression and make a visitor who just converted immediately eligible again.'
 			);
 			$this->assertSame(
-				array( 'mode', 'days', 'on_convert' ),
+				array( 'mode', 'days', 'on_convert', 'always_show' ),
 				array_keys( $stored ),
 				'The stored frequency object carries keys the data model does not document.'
 			);
@@ -477,17 +477,19 @@ final class Test_Popkit_Meta extends WP_UnitTestCase {
 			$this->popup_id,
 			Meta::FREQUENCY,
 			array(
-				'mode'       => 'once_per_days',
-				'days'       => 30,
-				'on_convert' => 'none',
+				'mode'        => 'once_per_days',
+				'days'        => 30,
+				'on_convert'  => 'none',
+				'always_show' => true,
 			)
 		);
 
 		$this->assertSame(
 			array(
-				'mode'       => 'once_per_days',
-				'days'       => 30,
-				'on_convert' => 'none',
+				'mode'        => 'once_per_days',
+				'days'        => 30,
+				'on_convert'  => 'none',
+				'always_show' => true,
 			),
 			get_post_meta( $this->popup_id, Meta::FREQUENCY, true ),
 			'A documented frequency configuration must survive a save unchanged.'

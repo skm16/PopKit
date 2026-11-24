@@ -813,9 +813,10 @@ final class Meta {
 	 */
 	public static function default_frequency(): array {
 		return array(
-			'mode'       => 'always',
-			'days'       => 7,
-			'on_convert' => 'suppress_forever',
+			'mode'        => 'always',
+			'days'        => 7,
+			'on_convert'  => 'suppress_forever',
+			'always_show' => false,
 		);
 	}
 
@@ -1067,24 +1068,29 @@ final class Meta {
 			'type'        => 'object',
 			'description' => __( 'How often one visitor may see this popup. Enforced in browser storage only.', 'popkit' ),
 			'properties'  => array(
-				'mode'       => array(
+				'mode'        => array(
 					'type'        => 'string',
 					'description' => __( 'Capping mode.', 'popkit' ),
 					'enum'        => self::FREQUENCY_MODES,
 					'default'     => 'always',
 				),
-				'days'       => array(
+				'days'        => array(
 					'type'        => 'integer',
 					'description' => __( 'Length of the rolling window, in days, used by the once per days mode.', 'popkit' ),
 					'minimum'     => self::MIN_FREQUENCY_DAYS,
 					'maximum'     => self::MAX_FREQUENCY_DAYS,
 					'default'     => 7,
 				),
-				'on_convert' => array(
+				'on_convert'  => array(
 					'type'        => 'string',
 					'description' => __( 'What a conversion does to the cap.', 'popkit' ),
 					'enum'        => self::FREQUENCY_ON_CONVERT,
 					'default'     => 'suppress_forever',
+				),
+				'always_show' => array(
+					'type'        => 'boolean',
+					'description' => __( 'Open on every page view as soon as the page loads, ignoring the triggers and the cap above. Targeting and schedule still apply.', 'popkit' ),
+					'default'     => false,
 				),
 			),
 		);
@@ -1411,21 +1417,25 @@ final class Meta {
 	 */
 	private static function frequency_fields(): array {
 		return array(
-			'mode'       => array(
+			'mode'        => array(
 				'type'    => 'enum',
 				'enum'    => self::FREQUENCY_MODES,
 				'default' => 'always',
 			),
-			'days'       => array(
+			'days'        => array(
 				'type'    => 'integer',
 				'minimum' => self::MIN_FREQUENCY_DAYS,
 				'maximum' => self::MAX_FREQUENCY_DAYS,
 				'default' => 7,
 			),
-			'on_convert' => array(
+			'on_convert'  => array(
 				'type'    => 'enum',
 				'enum'    => self::FREQUENCY_ON_CONVERT,
 				'default' => 'suppress_forever',
+			),
+			'always_show' => array(
+				'type'    => 'boolean',
+				'default' => false,
 			),
 		);
 	}

@@ -21,7 +21,7 @@
  *
  * ## One popup opens per pageview, so controls take their own navigation
  *
- * `controller.js` refuses a non-programmatic open while another popup is on
+ * `controller.js` refuses a non-programmatic open while a popup of the same kind is on
  * screen — the invariant `accessibility.spec.js` states as "two eligible popups
  * never produce two simultaneously open modals". A test that put two *eligible*
  * popups on one page would therefore be asserting arming order rather than

@@ -603,6 +603,18 @@ final class Classic_Editor {
 		echo '<h3>' . esc_html__( 'Frequency', 'popkit' ) . '</h3>';
 
 		Classic_Fields::render(
+			'popkit_frequency[always_show]',
+			'popkit-frequency-always-show',
+			array(
+				'type'        => 'boolean',
+				'control'     => 'toggle',
+				'label'       => __( 'Always show', 'popkit' ),
+				'description' => __( 'Opens on every page view as soon as the page loads, like a sticky bar. The triggers above and the limits below are ignored; where it shows and the schedule still apply. Visitors can still close it for the page they are on.', 'popkit' ),
+			),
+			! empty( $frequency['always_show'] )
+		);
+
+		Classic_Fields::render(
 			'popkit_frequency[mode]',
 			'popkit-frequency-mode',
 			array(
@@ -1162,6 +1174,9 @@ final class Classic_Editor {
 		$frequency['mode']       = isset( $raw['mode'] ) ? (string) $raw['mode'] : $frequency['mode'];
 		$frequency['days']       = isset( $raw['days'] ) ? (int) $raw['days'] : $frequency['days'];
 		$frequency['on_convert'] = isset( $raw['on_convert'] ) ? (string) $raw['on_convert'] : $frequency['on_convert'];
+
+		// An unchecked checkbox submits nothing, so absence is the "off" answer.
+		$frequency['always_show'] = ! empty( $raw['always_show'] );
 
 		return $frequency;
 	}

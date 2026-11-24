@@ -488,8 +488,11 @@ function consider( record, context ) {
 		return;
 	}
 
-	// Stage 9.
-	if ( isSuppressed( record.id, record.frequency ) ) {
+	// Stage 9. An always-shown popup has no cap to consult.
+	if (
+		! isAlwaysShown( record ) &&
+		isSuppressed( record.id, record.frequency )
+	) {
 		return;
 	}
 
@@ -530,7 +533,7 @@ function arm( record ) {
 		return;
 	}
 
-	if ( 0 === record.triggers.length ) {
+	if ( 0 === record.triggers.length || isAlwaysShown( record ) ) {
 		openRecord( record, false );
 		return;
 	}
@@ -720,9 +723,12 @@ function scheduleAllowsRecord( record, context ) {
  *
  * Two decisions live at this single point rather than at each caller:
  *
- * - **One popup open at a time.** An automatic open is skipped while anything
- *   is already on screen, and is not queued for later; a visitor who dismissed
- *   one popup has not asked for the next. A programmatic open is not skipped —
+ * - **One popup of each kind at a time.** An automatic open is skipped while
+ *   another popup of the same kind — modal or notification bar — is already on
+ *   screen, and is not queued for later; a visitor who dismissed one popup has
+ *   not asked for the next. A bar and a modal may share the screen, so a
+ *   sitewide bar neither blocks nor is blocked by a modal.
+ *   A programmatic open is not skipped —
  *   an author called it on purpose — and `dialog.js` supersedes an open modal
  *   for it, which is where that belongs and where the close reason is recorded.
  * - **`popkit:before-open` can veto.** Nothing is shown and — the part that is
@@ -754,7 +760,8 @@ function scheduleAllowsRecord( record, context ) {
  * that may not hold next time from one that settles the popup:
  *
  * - `true`  — open. The trigger latches, as first-fire-wins requires.
- * - `false` — **busy, and only busy.** Another popup holds the screen. The
+ * - `false` — **busy, and only busy.** A popup of the same kind holds the
+ *   screen. The
  *   trigger stays armed so the visitor can use it again once the screen is free;
  *   retiring it here leaves the author's button on the page doing nothing, with
  *   nothing to explain why.
@@ -783,7 +790,7 @@ function openRecord( record, programmatic, source ) {
 		return true;
 	}
 
-	if ( ! programmatic && anyOpen() ) {
+	if ( ! programmatic && sameKindOpen( element ) ) {
 		return false;
 	}
 
@@ -839,7 +846,11 @@ function openRecord( record, programmatic, source ) {
 	 * author switching an uncapped popup to `once_ever` would find it already
 	 * suppressed for every visitor who saw it while it was uncapped.
 	 */
-	recordSeen( record.id, record.frequency );
+	// An always-shown popup is never capped, so a record would only outlive the
+	// setting and suppress the popup if the author later turned it off.
+	if ( ! isAlwaysShown( record ) ) {
+		recordSeen( record.id, record.frequency );
+	}
 
 	/*
 	 * An author-initiated open ends this popup's trigger arming. Every other
@@ -876,14 +887,46 @@ function closeRecord( record ) {
 }
 
 /**
- * Reports whether any popup on this page is currently open.
+ * Reports whether another popup of the same kind as `element` is open.
  *
- * @return {boolean} True when one is on screen.
+ * Kind is read off the element the way `dialog.js` reads it — a `<dialog>` is a
+ * modal, anything else is a bar — so this and the module that opens the popup
+ * cannot disagree about which one a stored setting meant.
+ *
+ * @param {Element} element Popup about to open.
+ * @return {boolean} True when one of its kind is on screen.
  */
-function anyOpen() {
+function sameKindOpen( element ) {
+	const modal = isModalElement( element );
+
 	return session.records.some(
-		( record ) => record.element && isPopupOpen( record.element )
+		( record ) =>
+			record.element &&
+			record.element !== element &&
+			isModalElement( record.element ) === modal &&
+			isPopupOpen( record.element )
 	);
+}
+
+/**
+ * Whether an element opens as a modal. Mirrors `openPopup()` in `dialog.js`.
+ *
+ * @param {Element} element Popup element.
+ * @return {boolean} True for a modal.
+ */
+function isModalElement( element ) {
+	return 'function' === typeof element.showModal;
+}
+
+/**
+ * Whether the author set the popup to show on every page view, ignoring its
+ * triggers and its frequency cap. See `docs/data-model.md` -> Frequency.
+ *
+ * @param {PopkitRecord} record Popup.
+ * @return {boolean} True when always shown.
+ */
+function isAlwaysShown( record ) {
+	return true === record.frequency.always_show;
 }
 
 /**

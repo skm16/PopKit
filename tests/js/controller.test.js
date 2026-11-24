@@ -948,6 +948,67 @@ describe( 'boot -> stage 10, the triggers the controller armed', () => {
 		expect( second.hidden ).toBe( false );
 	} );
 
+	it( 'opens a bar while a modal holds the screen', async () => {
+		const { boot } = await loadController();
+		const modal = writePopup( POPUP_ID, POPUP_SLUG );
+		const bar = writePopup( OTHER_ID, OTHER_SLUG );
+		const button = writeButton();
+
+		// `dialog.js` treats anything with `showModal()` as a modal; a stand-in
+		// keeps this about the controller's decision, not jsdom's `<dialog>`.
+		modal.showModal = () => {
+			modal.open = true;
+		};
+		modal.close = () => {
+			modal.open = false;
+		};
+
+		boot(
+			configOf( [
+				popupEntry(),
+				popupEntry( {
+					id: OTHER_ID,
+					slug: OTHER_SLUG,
+					triggers: [ CLICK_TRIGGER ],
+				} ),
+			] )
+		);
+		await flush();
+
+		expect( modal.open ).toBe( true );
+
+		clickOn( button );
+
+		// A bar and a modal may share the screen; only the same kind is busy.
+		expect( bar.hidden ).toBe( false );
+		expect( modal.open ).toBe( true );
+	} );
+
+	it( 'opens an always-shown popup on load, past its triggers and its cap', async () => {
+		const { boot } = await loadController();
+		const element = writePopup( POPUP_ID, POPUP_SLUG );
+
+		window.localStorage.setItem(
+			SEEN_KEY,
+			JSON.stringify( { at: 1, converted: false } )
+		);
+
+		boot(
+			configFor( {
+				triggers: [ CLICK_TRIGGER ],
+				frequency: { mode: 'once_ever', always_show: true },
+			} )
+		);
+		await flush();
+
+		// No click, and a once_ever record already on file: still open.
+		expect( element.hidden ).toBe( false );
+
+		// And the stale record is not refreshed, so turning the setting off
+		// later does not count impressions the cap was never asked to count.
+		expect( JSON.parse( seenRecords().local ).at ).toBe( 1 );
+	} );
+
 	it( 'does not offer the veto twice for a trigger it already refused', async () => {
 		const { boot } = await loadController();
 		const element = writePopup( POPUP_ID, POPUP_SLUG );

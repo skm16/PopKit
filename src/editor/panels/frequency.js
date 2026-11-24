@@ -15,6 +15,12 @@
  * lose the author's number if they switch modes and switch back, and the
  * sanitizer ignores it in every other mode anyway.
  *
+ * ## Always show
+ *
+ * `always_show` opens the popup on every page view as soon as it loads, so the
+ * cap and the conversion rule have nothing to decide and are hidden while it is
+ * on. Their stored values are kept, for the same reason `days` is.
+ *
  * @jsxRuntime classic
  * @jsx createElement
  * @jsxFrag Fragment
@@ -23,11 +29,9 @@
  * @see docs/data-model.md -> Frequency
  */
 
-/* eslint-disable no-unused-vars -- createElement and Fragment are the JSX pragma targets. */
 import { createElement, Fragment } from '@wordpress/element';
-/* eslint-enable no-unused-vars */
 
-import { SelectControl } from '@wordpress/components';
+import { SelectControl, ToggleControl } from '@wordpress/components';
 import { __ } from '@wordpress/i18n';
 
 import { FieldControl } from '../controls.js';
@@ -60,42 +64,62 @@ const DAYS_SCHEMA = {
  */
 export function FrequencyPanel( { frequency, onChange, vocabulary } ) {
 	const mode = frequency?.mode ?? 'always';
+	const alwaysShow = true === frequency?.always_show;
 
 	return (
 		<div className="popkit-frequency">
-			<SelectControl
-				__next40pxDefaultSize
+			<ToggleControl
 				__nextHasNoMarginBottom
-				label={ __( 'Show this popup', 'popkit' ) }
-				value={ mode }
-				options={ labelOptions( vocabulary?.modes ) }
-				onChange={ ( next ) =>
-					onChange( { ...frequency, mode: next } )
-				}
-			/>
-
-			{ 'once_per_days' === mode && (
-				<FieldControl
-					schema={ DAYS_SCHEMA }
-					value={ frequency?.days }
-					onChange={ ( days ) => onChange( { ...frequency, days } ) }
-				/>
-			) }
-
-			<SelectControl
-				__next40pxDefaultSize
-				__nextHasNoMarginBottom
-				label={ __( 'After someone converts', 'popkit' ) }
+				label={ __( 'Always show', 'popkit' ) }
 				help={ __(
-					'A conversion is recorded when the visitor completes the popup’s purpose rather than merely closing it.',
+					'Opens on every page view as soon as the page loads, like a sticky bar. Triggers and the limits below are ignored; targeting and schedule still apply.',
 					'popkit'
 				) }
-				value={ frequency?.on_convert ?? 'suppress_forever' }
-				options={ labelOptions( vocabulary?.onConvert ) }
+				checked={ alwaysShow }
 				onChange={ ( next ) =>
-					onChange( { ...frequency, on_convert: next } )
+					onChange( { ...frequency, always_show: next } )
 				}
 			/>
+
+			{ ! alwaysShow && (
+				<>
+					<SelectControl
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+						label={ __( 'Show this popup', 'popkit' ) }
+						value={ mode }
+						options={ labelOptions( vocabulary?.modes ) }
+						onChange={ ( next ) =>
+							onChange( { ...frequency, mode: next } )
+						}
+					/>
+
+					{ 'once_per_days' === mode && (
+						<FieldControl
+							schema={ DAYS_SCHEMA }
+							value={ frequency?.days }
+							onChange={ ( days ) =>
+								onChange( { ...frequency, days } )
+							}
+						/>
+					) }
+
+					<SelectControl
+						__next40pxDefaultSize
+						__nextHasNoMarginBottom
+						label={ __( 'After someone converts', 'popkit' ) }
+						help={ __(
+							'A conversion is recorded when the visitor completes the popup’s purpose rather than merely closing it.',
+							'popkit'
+						) }
+						value={ frequency?.on_convert ?? 'suppress_forever' }
+						options={ labelOptions( vocabulary?.onConvert ) }
+						onChange={ ( next ) =>
+							onChange( { ...frequency, on_convert: next } )
+						}
+					/>
+				</>
+			) }
 		</div>
 	);
 }

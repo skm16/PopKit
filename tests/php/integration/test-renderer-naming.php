@@ -230,6 +230,24 @@ final class Test_Popkit_Renderer_Naming extends WP_UnitTestCase {
 	}
 
 	/**
+	 * The `<p>` wpautop wraps around an image-only line is removed; text
+	 * paragraphs and an author's own attributed paragraph are kept.
+	 *
+	 * @return void
+	 */
+	public function test_an_image_only_paragraph_is_unwrapped() {
+		$html = $this->render(
+			$this->popup( "<a href=\"/x\"><img src=\"/a.png\" alt=\"A\"></a>\n\nSome text\n\n<p class=\"keep\"><img src=\"/b.png\" alt=\"B\"></p>" )
+		);
+
+		// Core may add loading/decoding attributes to the img, so match up to it.
+		$this->assertStringContainsString( '<a href="/x"><img ', $html );
+		$this->assertStringNotContainsString( '<p><a href="/x">', $html, 'The wpautop paragraph around a linked image survived.' );
+		$this->assertStringContainsString( '<p>Some text</p>', $html, 'A text paragraph was unwrapped.' );
+		$this->assertStringContainsString( '<p class="keep">', $html, 'An authored paragraph was unwrapped.' );
+	}
+
+	/**
 	 * Creates a published popup.
 	 *
 	 * @param string $content Post content.

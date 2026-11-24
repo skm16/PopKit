@@ -366,9 +366,22 @@ scope for v1.
 {
   "mode": "once_per_days",
   "days": 7,
-  "on_convert": "suppress_forever"
+  "on_convert": "suppress_forever",
+  "always_show": false
 }
 ```
+
+`always_show: true` opens the popup on every pageview as soon as stages 7 and 8
+pass — its triggers are not armed, stage 9 is skipped, and no seen record is
+written. It is how a sitewide sticky bar is configured. The close button still
+renders, and closing it hides the popup for that pageview only.
+
+### One of each kind on screen
+
+An automatic open is skipped while another popup **of the same kind** is open:
+a modal blocks modals, a bar blocks bars, and a bar and a modal may be on screen
+together. A programmatic `window.popkit.open()` is never skipped; opening a
+modal that way supersedes any open modal.
 
 | Mode | Storage | Behavior |
 |---|---|---|

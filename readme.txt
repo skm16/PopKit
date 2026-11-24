@@ -4,7 +4,7 @@ Tags: popup, modal, accessibility, banner, newsletter
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 0.2.0
+Stable tag: 0.3.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -393,6 +393,17 @@ and the block editor's own checks cover the content.
 
 == Changelog ==
 
+= 0.3.0 =
+* Added an **Always show** setting. A popup with it turned on opens on every page
+  view as soon as the page loads, ignoring its triggers and how-often limits, so
+  a notification bar can act as a sitewide sticky bar. Targeting and schedule
+  still apply, and visitors can still close it for the page they are on.
+* A notification bar and a modal can now be on screen at the same time. Before,
+  any open popup blocked every other one. Two modals, or two bars, still do not
+  open together on their own.
+* An image on its own line, linked or not, is no longer wrapped in an extra
+  paragraph, so an image-only popup has no stray spacing under the image.
+
 = 0.2.0 =
 * Added a classic-editor interface. Targeting, triggers, schedule, frequency and
   appearance now render as meta boxes, built from the same definitions as the
@@ -434,6 +445,10 @@ and the block editor's own checks cover the content.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 0.3.0 =
+Adds an Always show setting for sitewide sticky bars, lets a bar and a modal show
+together, and removes the extra paragraph around image-only content.
 
 = 0.2.0 =
 Fixes a blank settings screen on sites running Classic Editor, and corrects a

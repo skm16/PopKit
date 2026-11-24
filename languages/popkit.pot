@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PopKit 0.2.0\n"
+"Project-Id-Version: PopKit 0.3.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/popkit\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-08-19T12:01:57+00:00\n"
+"POT-Creation-Date: 2026-11-24T15:58:51+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: popkit\n"
@@ -55,338 +55,394 @@ msgstr ""
 msgid "PopKit — Appearance"
 msgstr ""
 
-#: includes/class-classic-editor.php:205
-msgid "Rules inside a group must all match. Any one group matching is enough. A popup with no rules shows everywhere."
+#: includes/class-classic-editor.php:229
+msgid "Rules inside a group must all match. Any one group matching is enough."
 msgstr ""
 
-#: includes/class-classic-editor.php:215
-#: src/editor/panels/conditions.js:403
+#: includes/class-classic-editor.php:239
+#: src/editor/panels/conditions.js:452
 msgid "Add group"
 msgstr ""
 
-#: includes/class-classic-editor.php:244
+#: includes/class-classic-editor.php:289
+#: src/editor/panels/conditions.js:305
+msgid "Everywhere on the site"
+msgstr ""
+
+#: includes/class-classic-editor.php:290
+msgid "Show on every page, subject to the triggers, schedule and frequency below."
+msgstr ""
+
+#: includes/class-classic-editor.php:293
+#: src/editor/panels/conditions.js:309
+msgid "Only where these rules match"
+msgstr ""
+
+#: includes/class-classic-editor.php:294
+msgid "Choosing this and saving with no rules is the same as everywhere. Switching back to everywhere removes the rules."
+msgstr ""
+
+#: includes/class-classic-editor.php:299
+#: src/editor/panels/conditions.js:301
+msgid "Where this popup may show"
+msgstr ""
+
+#: includes/class-classic-editor.php:336
 msgid "Group"
 msgstr ""
 
-#: includes/class-classic-editor.php:253
-#: src/editor/panels/conditions.js:365
+#: includes/class-classic-editor.php:345
+#: src/editor/panels/conditions.js:414
 msgid "Add rule"
 msgstr ""
 
-#: includes/class-classic-editor.php:254
+#: includes/class-classic-editor.php:346
 msgid "Remove group"
 msgstr ""
 
-#: includes/class-classic-editor.php:281
-#: src/editor/panels/conditions.js:86
+#: includes/class-classic-editor.php:373
+#: src/editor/panels/conditions.js:87
 msgid "Condition"
 msgstr ""
 
-#: includes/class-classic-editor.php:283
-#: includes/class-classic-fields.php:344
-#: src/editor/controls.js:449
+#: includes/class-classic-editor.php:375
+#: includes/class-classic-fields.php:448
+#: src/editor/controls.js:470
 msgid "— Select —"
 msgstr ""
 
 #. translators: %s: stored condition key whose plugin is not active.
-#: includes/class-classic-editor.php:303
+#: includes/class-classic-editor.php:395
 #, php-format
 msgid "%s (unavailable)"
 msgstr ""
 
-#: includes/class-classic-editor.php:321
+#: includes/class-classic-editor.php:413
 msgid "The plugin providing this condition is not active, so this rule cannot be evaluated and the popup will not display. Its settings are kept, and reactivating the plugin restores it exactly."
 msgstr ""
 
-#: includes/class-classic-editor.php:331
+#: includes/class-classic-editor.php:423
 msgid "Invert this rule (match when it does not apply)"
 msgstr ""
 
-#: includes/class-classic-editor.php:361
+#: includes/class-classic-editor.php:453
 msgid "Remove rule"
 msgstr ""
 
-#: includes/class-classic-editor.php:406
+#: includes/class-classic-editor.php:498
 msgid "Triggers"
 msgstr ""
 
-#: includes/class-classic-editor.php:407
+#: includes/class-classic-editor.php:499
 msgid "The first trigger to fire opens the popup; the rest are torn down."
 msgstr ""
 
-#: includes/class-classic-editor.php:450
+#: includes/class-classic-editor.php:542
 msgid "Schedule"
 msgstr ""
 
-#: includes/class-classic-editor.php:458
+#: includes/class-classic-editor.php:550
 msgid "Only show between a start and end date"
 msgstr ""
 
-#: includes/class-classic-editor.php:469
+#: includes/class-classic-editor.php:561
 msgid "Start"
 msgstr ""
 
-#: includes/class-classic-editor.php:480
+#: includes/class-classic-editor.php:572
 msgid "End"
 msgstr ""
 
-#: includes/class-classic-editor.php:492
+#: includes/class-classic-editor.php:585
 msgid "Interpret those times in"
 msgstr ""
 
-#: includes/class-classic-editor.php:510
+#: includes/class-classic-editor.php:603
 msgid "Frequency"
 msgstr ""
 
-#: includes/class-classic-editor.php:519
+#: includes/class-classic-editor.php:611
+#: src/editor/panels/frequency.js:73
+msgid "Always show"
+msgstr ""
+
+#: includes/class-classic-editor.php:612
+msgid "Opens on every page view as soon as the page loads, like a sticky bar. The triggers above and the limits below are ignored; where it shows and the schedule still apply. Visitors can still close it for the page they are on."
+msgstr ""
+
+#: includes/class-classic-editor.php:625
 msgid "How often a visitor may see this popup"
 msgstr ""
 
-#: includes/class-classic-editor.php:531
-msgid "Days between showings, when the mode above uses them"
+#: includes/class-classic-editor.php:637
+#: src/editor/panels/frequency.js:53
+msgid "Days between showings"
 msgstr ""
 
-#: includes/class-classic-editor.php:543
+#: includes/class-classic-editor.php:638
+msgid "Used only by the “once every few days” mode above."
+msgstr ""
+
+#: includes/class-classic-editor.php:651
 msgid "After the visitor completes the popup"
 msgstr ""
 
-#: includes/class-classic-editor.php:566
-#: src/editor/panels/display.js:154
+#: includes/class-classic-editor.php:675
+#: src/editor/panels/display.js:137
 msgid "Layout"
 msgstr ""
 
-#: includes/class-classic-editor.php:570
-#: src/editor/panels/display.js:178
+#: includes/class-classic-editor.php:680
+#: src/editor/panels/display.js:158
 msgid "Theme"
 msgstr ""
 
-#: includes/class-classic-editor.php:574
-#: src/editor/panels/display.js:195
+#: includes/class-classic-editor.php:685
+#: src/editor/panels/display.js:167
 msgid "Size"
 msgstr ""
 
-#: includes/class-classic-editor.php:578
-#: src/editor/panels/display.js:264
+#: includes/class-classic-editor.php:690
+#: src/editor/panels/display.js:248
 msgid "Animation"
 msgstr ""
 
-#: includes/class-classic-editor.php:597
+#: includes/class-classic-editor.php:710
 msgid "Dim the page behind a modal"
 msgstr ""
 
-#: includes/class-classic-editor.php:598
+#: includes/class-classic-editor.php:711
 msgid "Clicking the dimmed area closes the popup"
 msgstr ""
 
-#: includes/class-classic-editor.php:615
+#: includes/class-classic-editor.php:729
 msgid "The close button is always rendered and cannot be turned off. An overlay click and the Escape key are additional ways to dismiss a popup, never the only ones."
 msgstr ""
 
-#: includes/class-classic-editor.php:646
-msgid "Modal positions"
-msgstr ""
-
-#: includes/class-classic-editor.php:647
-msgid "Notification bar positions"
-msgstr ""
-
-#: includes/class-classic-editor.php:652
-#: src/editor/panels/display.js:209
+#: includes/class-classic-editor.php:764
+#: src/editor/panels/display.js:176
 msgid "Position"
 msgstr ""
 
-#: includes/class-classic-editor.php:690
-#: src/editor/panels/display.js:59
-msgid "Background color"
+#: includes/class-classic-editor.php:843
+#: src/editor/panels/display.js:188
+msgid "Effect on the page"
 msgstr ""
 
-#: includes/class-classic-editor.php:691
-#: src/editor/panels/display.js:60
-msgid "Text color"
+#: includes/class-classic-editor.php:844
+#: src/editor/panels/display.js:189
+msgid "Moving the page reserves room for the bar so it covers nothing. A theme’s own fixed header stays where it is either way."
 msgstr ""
 
-#: includes/class-classic-editor.php:692
-#: src/editor/panels/display.js:61
-msgid "Link color"
-msgstr ""
-
-#: includes/class-classic-editor.php:693
-#: src/editor/panels/display.js:62
-msgid "Border color"
-msgstr ""
-
-#: includes/class-classic-editor.php:696
+#: includes/class-classic-editor.php:874
 msgid "Customize this popup"
 msgstr ""
 
-#: includes/class-classic-editor.php:698
+#: includes/class-classic-editor.php:876
 msgid "Leave a color blank to keep the theme’s own. Check the contrast between your background and text colors before publishing — the shipped themes are measured, a custom pair is not."
 msgstr ""
 
-#. translators: %s: name of the color being set, e.g. "Background color".
-#: includes/class-classic-editor.php:710
-#, php-format
-msgid "%s — hex value such as #ffffff, or blank for the theme"
+#: includes/class-classic-editor.php:888
+msgid "Blank keeps the theme’s own."
 msgstr ""
 
-#: includes/class-classic-editor.php:717
-#: src/editor/panels/display.js:76
+#: includes/class-classic-editor.php:895
+#: src/editor/panels/display.js:72
 msgid "Border width"
 msgstr ""
 
-#: includes/class-classic-editor.php:718
-#: src/editor/panels/display.js:87
+#: includes/class-classic-editor.php:896
+#: src/editor/panels/display.js:73
 msgid "Corner rounding"
 msgstr ""
 
-#: includes/class-classic-editor.php:719
-#: src/editor/panels/display.js:98
+#: includes/class-classic-editor.php:897
+#: src/editor/panels/display.js:74
 msgid "Font"
 msgstr ""
 
-#: includes/class-classic-editor.php:720
-#: src/editor/panels/display.js:109
+#: includes/class-classic-editor.php:898
+#: src/editor/panels/display.js:75
 msgid "Text size"
 msgstr ""
 
-#: includes/class-classic-fields.php:320
+#: includes/class-classic-editor.php:899
+#: src/editor/panels/display.js:76
+msgid "Inner spacing"
+msgstr ""
+
+#: includes/class-classic-fields.php:422
 msgid "Separate several values with commas."
 msgstr ""
 
 #. translators: 1: the rejected condition key, 2: maximum key length.
-#: includes/class-condition.php:254
+#: includes/class-condition.php:265
 #, php-format
 msgid "A popkit condition key must be lowercase snake_case: it starts with a letter, contains only a-z, 0-9 and single underscores, does not end in an underscore, and is at most %2$d characters long. Received `%1$s`."
 msgstr ""
 
 #. translators: 1: condition key, 2: the rejected group, 3: comma-separated list of permitted groups.
-#: includes/class-condition.php:267
+#: includes/class-condition.php:278
 #, php-format
 msgid "The popkit condition `%1$s` declares the unknown group `%2$s`. Permitted groups are: %3$s."
 msgstr ""
 
 #. translators: %s: condition key.
-#: includes/class-condition.php:281
+#: includes/class-condition.php:292
 #, php-format
 msgid "The popkit condition `%s` must declare a non-empty label. The editor has no other way to name its control, and an unlabeled control is not accessible."
 msgstr ""
 
 #. translators: 1: registry key being registered, 2: the rejected field name.
-#: includes/class-condition.php:386
+#: includes/class-condition.php:397
 #, php-format
 msgid "The popkit registration `%1$s` declares the field name %2$s, which is not lowercase snake_case. Field names follow the same grammar as registry keys."
 msgstr ""
 
 #. translators: 1: registry key being registered, 2: field name, 3: the type received instead of an array.
-#: includes/class-condition.php:399
+#: includes/class-condition.php:410
 #, php-format
 msgid "The popkit registration `%1$s` declares the field `%2$s` as %3$s. A field must be declared as an array describing its schema."
 msgstr ""
 
 #. translators: 1: comma-separated list of unrecognized schema keys, 2: comma-separated list of permitted schema keys.
-#: includes/class-condition.php:438
+#: includes/class-condition.php:449
 #, php-format
 msgid "It declares the unrecognized schema key or keys %1$s. Permitted keys are: %2$s. A mistyped key would sit in the schema doing nothing."
 msgstr ""
 
 #. translators: %s: comma-separated list of permitted field types.
-#: includes/class-condition.php:455
+#: includes/class-condition.php:466
 #, php-format
 msgid "It must declare a type of one of: %s. Sanitization is derived from that declaration, so a field without one cannot be stored safely."
 msgstr ""
 
 #. translators: %s: declared field type.
-#: includes/class-condition.php:498
+#: includes/class-condition.php:510
 #, php-format
 msgid "It declares items but its type is `%s`. Only an array field describes its items."
 msgstr ""
 
 #. translators: %s: comma-separated list of permitted item types.
-#: includes/class-condition.php:517
+#: includes/class-condition.php:529
 #, php-format
 msgid "An array field must declare items as one of: %s. Arrays are flat lists of one scalar type."
 msgstr ""
 
 #. translators: %s: declared field type.
-#: includes/class-condition.php:551
+#: includes/class-condition.php:563
 #, php-format
 msgid "It declares enum but its type is `%s`. Only an enum field lists its permitted values."
 msgstr ""
 
-#: includes/class-condition.php:570
+#: includes/class-condition.php:582
 msgid "An enum field must declare enum as a non-empty list of permitted values."
 msgstr ""
 
 #. translators: %s: the offending enum value type.
-#: includes/class-condition.php:585
+#: includes/class-condition.php:597
 #, php-format
 msgid "Its enum list contains a value of type %s. Permitted values must be strings or integers so they survive a JSON round trip."
 msgstr ""
 
-#: includes/class-condition.php:616
+#. translators: %s: declared field type.
+#: includes/class-condition.php:647
+#, php-format
+msgid "It declares enum_labels but its type is `%s`. Only an enum field names its permitted values, so only an enum field can label them."
+msgstr ""
+
+#. translators: %s: the type received instead of an array.
+#: includes/class-condition.php:665
+#, php-format
+msgid "Its enum_labels is %s. It must be an array mapping each permitted value to the text the editor shows for it."
+msgstr ""
+
+#. translators: %s: comma-separated list of permitted values with no label.
+#: includes/class-condition.php:686
+#, php-format
+msgid "Its enum_labels does not label the value or values %s. Every permitted value must be labeled, so that a select never mixes readable options with stored tokens."
+msgstr ""
+
+#. translators: 1: comma-separated list of labeled values that are not permitted, 2: comma-separated list of permitted values.
+#: includes/class-condition.php:704
+#, php-format
+msgid "Its enum_labels labels %1$s, which is not among its permitted values: %2$s. A label for a value the field cannot hold never applies."
+msgstr ""
+
+#. translators: 1: the enum value whose label is invalid, 2: the type received instead of a non-empty string.
+#: includes/class-condition.php:722
+#, php-format
+msgid "Its enum_labels entry for %1$s is %2$s. A label must be a non-empty, already-translated string."
+msgstr ""
+
+#: includes/class-condition.php:724
+msgid "blank"
+msgstr ""
+
+#: includes/class-condition.php:754
 msgid "It must declare a non-empty label. The editor renders the control from this schema alone, and a control without a label is not accessible."
 msgstr ""
 
 #. translators: %s: comma-separated list of permitted controls.
-#: includes/class-condition.php:630
+#: includes/class-condition.php:768
 #, php-format
 msgid "It must declare a control of one of: %s. Registrations render through the shared control map and may not ship an interface of their own."
 msgstr ""
 
 #. translators: 1: the rejected default value, 2: comma-separated list of permitted values.
-#: includes/class-condition.php:683
+#: includes/class-condition.php:821
 #, php-format
 msgid "Its default %1$s is not one of the permitted values: %2$s. Use null to mean no default."
 msgstr ""
 
 #. translators: %s: declared item type, either string or integer.
-#: includes/class-condition.php:689
+#: includes/class-condition.php:827
 #, php-format
 msgid "Its default must be a flat list of %s values. Use null to mean no default."
 msgstr ""
 
 #. translators: 1: type of the supplied default, 2: declared field type.
-#: includes/class-condition.php:694
+#: includes/class-condition.php:832
 #, php-format
 msgid "Its default is %1$s, which does not satisfy the declared type `%2$s`. Use null to mean no default."
 msgstr ""
 
 #. translators: 1: declared field type, 2: comma-separated list of types that accept bounds.
-#: includes/class-condition.php:738
+#: includes/class-condition.php:876
 #, php-format
 msgid "It declares min or max but its type is `%1$s`. Bounds are numeric and are permitted only on: %2$s."
 msgstr ""
 
 #. translators: 1: bound key, either min or max, 2: type of the supplied bound, 3: declared field type.
-#: includes/class-condition.php:756
+#: includes/class-condition.php:894
 #, php-format
 msgid "Its %1$s bound is %2$s. A bound on a field of type `%3$s` must be a number."
 msgstr ""
 
-#: includes/class-condition.php:773
+#: includes/class-condition.php:911
 msgid "Its min bound is greater than its max bound, so no value could ever satisfy it."
 msgstr ""
 
 #. translators: 1: declared field type, 2: comma-separated list of types that accept a length cap.
-#: includes/class-condition.php:817
+#: includes/class-condition.php:955
 #, php-format
 msgid "It declares max_length but its type is `%1$s`. A length cap measures a stored string and is permitted only on: %2$s."
 msgstr ""
 
 #. translators: %s: the rejected max_length value.
-#: includes/class-condition.php:836
+#: includes/class-condition.php:974
 #, php-format
 msgid "Its max_length is %s. A length cap must be a positive integer number of bytes."
 msgstr ""
 
 #. translators: 1: length of the declared default in bytes, 2: the declared max_length.
-#: includes/class-condition.php:854
+#: includes/class-condition.php:992
 #, php-format
 msgid "Its default is %1$d bytes long, which exceeds its max_length of %2$d. A default that the field itself would reject can never be stored."
 msgstr ""
 
 #. translators: 1: registry key being registered, 2: field name, 3: sentence describing the problem.
-#: includes/class-condition.php:922
+#: includes/class-condition.php:1060
 #, php-format
 msgid "The popkit registration `%1$s` declares an invalid schema for the field `%2$s`. %3$s"
 msgstr ""
@@ -401,169 +457,177 @@ msgstr ""
 msgid "A condition is already registered under the key \"%s\". Condition keys must be unique."
 msgstr ""
 
-#: includes/class-editor.php:261
+#: includes/class-editor.php:269
 msgid "The PopKit editor panels could not be loaded."
 msgstr ""
 
 #. translators: 1: build command to run, 2: path of the missing file, relative to the plugin directory.
-#: includes/class-editor.php:265
+#: includes/class-editor.php:273
 #, php-format
 msgid "This popup can still be edited, but its targeting, triggers, schedule, frequency and display settings are unavailable until the plugin is built. Run %1$s in the plugin directory to generate %2$s, then reload this screen."
 msgstr ""
 
-#: includes/class-meta.php:520
+#: includes/class-meta.php:571
 msgid "Targeting rules deciding which pages and visitors this popup may show on."
 msgstr ""
 
-#: includes/class-meta.php:542
+#: includes/class-meta.php:593
 msgid "Events that open this popup once it is eligible to show."
 msgstr ""
 
-#: includes/class-meta.php:551
+#: includes/class-meta.php:602
 msgid "Dates, days and times of day this popup may run."
 msgstr ""
 
-#: includes/class-meta.php:560
+#: includes/class-meta.php:611
 msgid "How often one visitor may see this popup."
 msgstr ""
 
-#: includes/class-meta.php:569
+#: includes/class-meta.php:620
 msgid "Layout, theme and animation used when this popup opens."
 msgstr ""
 
-#: includes/class-meta.php:578
+#: includes/class-meta.php:629
 msgid "Version of the stored popup data shape, used to run migrations."
 msgstr ""
 
-#: includes/class-meta.php:812
+#: includes/class-meta.php:868
 msgid "Groups of targeting rules. Groups are combined with OR, rules within a group with AND. No groups means the popup matches everywhere."
 msgstr ""
 
-#: includes/class-meta.php:855
+#: includes/class-meta.php:911
 msgid "Registered condition key. An unrecognized key is preserved and treated as unavailable."
 msgstr ""
 
-#: includes/class-meta.php:861
+#: includes/class-meta.php:917
 msgid "Inverts the result of this rule. Never applied to an unavailable rule."
 msgstr ""
 
-#: includes/class-meta.php:866
+#: includes/class-meta.php:922
 msgid "Settings for this rule, validated against the registered condition when there is one."
 msgstr ""
 
-#: includes/class-meta.php:871
+#: includes/class-meta.php:927
 msgid "Set when no condition is registered for this rule type."
 msgstr ""
 
-#: includes/class-meta.php:891
+#: includes/class-meta.php:947
 msgid "Triggers armed for this popup. They are independent: the first to fire opens the popup and the rest are torn down."
 msgstr ""
 
-#: includes/class-meta.php:898
+#: includes/class-meta.php:954
 msgid "Registered trigger key."
 msgstr ""
 
-#: includes/class-meta.php:904
+#: includes/class-meta.php:960
 msgid "Arming parameters, validated against the registered trigger when there is one."
 msgstr ""
 
-#: includes/class-meta.php:932
+#: includes/class-meta.php:988
 msgid "When this popup may run. Evaluated once per page load against the time reported by the context endpoint."
 msgstr ""
 
-#: includes/class-meta.php:936
+#: includes/class-meta.php:992
 msgid "Whether the schedule is applied at all."
 msgstr ""
 
-#: includes/class-meta.php:941
+#: includes/class-meta.php:997
 msgid "Whether times are read in the site timezone or the visitor timezone."
 msgstr ""
 
-#: includes/class-meta.php:947
+#: includes/class-meta.php:1003
 msgid "First moment the popup may run, in ISO 8601 UTC. Null is open-ended."
 msgstr ""
 
-#: includes/class-meta.php:954
+#: includes/class-meta.php:1010
 msgid "Last moment the popup may run, in ISO 8601 UTC. Null is open-ended."
 msgstr ""
 
-#: includes/class-meta.php:961
+#: includes/class-meta.php:1017
 msgid "Weekly recurrence within the start and end dates."
 msgstr ""
 
-#: includes/class-meta.php:965
+#: includes/class-meta.php:1021
 msgid "ISO 8601 weekdays, 1 is Monday. An empty list means every day."
 msgstr ""
 
-#: includes/class-meta.php:976
+#: includes/class-meta.php:1032
 msgid "Times of day, local to the chosen timezone. A window whose end is before its start crosses midnight and belongs to the day it starts on."
 msgstr ""
 
-#: includes/class-meta.php:983
+#: includes/class-meta.php:1039
 msgid "Start of the window as HH:MM, inclusive."
 msgstr ""
 
-#: includes/class-meta.php:989
+#: includes/class-meta.php:1045
 msgid "End of the window as HH:MM, exclusive. Equal to the start means the window never matches."
 msgstr ""
 
-#: includes/class-meta.php:1013
+#: includes/class-meta.php:1069
 msgid "How often one visitor may see this popup. Enforced in browser storage only."
 msgstr ""
 
-#: includes/class-meta.php:1017
+#: includes/class-meta.php:1073
 msgid "Capping mode."
 msgstr ""
 
-#: includes/class-meta.php:1023
+#: includes/class-meta.php:1079
 msgid "Length of the rolling window, in days, used by the once per days mode."
 msgstr ""
 
-#: includes/class-meta.php:1030
+#: includes/class-meta.php:1086
 msgid "What a conversion does to the cap."
 msgstr ""
 
-#: includes/class-meta.php:1058
+#: includes/class-meta.php:1092
+msgid "Open on every page view as soon as the page loads, ignoring the triggers and the cap above. Targeting and schedule still apply."
+msgstr ""
+
+#: includes/class-meta.php:1119
 msgid "Hex color overriding the chosen theme, or an empty string to keep it."
 msgstr ""
 
-#: includes/class-meta.php:1067
+#: includes/class-meta.php:1128
 msgid "Appearance override, or inherit to keep what the chosen theme says."
 msgstr ""
 
-#: includes/class-meta.php:1075
+#: includes/class-meta.php:1136
 msgid "How this popup looks when it opens."
 msgstr ""
 
-#: includes/class-meta.php:1079
+#: includes/class-meta.php:1140
 msgid "Modal dialog or inline banner."
 msgstr ""
 
-#: includes/class-meta.php:1085
+#: includes/class-meta.php:1146
 msgid "Shipped theme, or inherit to follow the active site theme."
 msgstr ""
 
-#: includes/class-meta.php:1091
+#: includes/class-meta.php:1152
 msgid "Width of the popup."
 msgstr ""
 
-#: includes/class-meta.php:1097
+#: includes/class-meta.php:1158
 msgid "Where the popup sits. A modal is centered or at the top; a banner is at the top or the bottom."
 msgstr ""
 
-#: includes/class-meta.php:1103
+#: includes/class-meta.php:1164
 msgid "Whether a modal dims the page behind it. Ignored for a banner."
 msgstr ""
 
-#: includes/class-meta.php:1108
+#: includes/class-meta.php:1169
 msgid "Whether clicking the overlay closes the popup. This is an additional way to dismiss it, never the only one."
 msgstr ""
 
-#: includes/class-meta.php:1113
+#: includes/class-meta.php:1174
 msgid "Opening animation. All animations become instant when the visitor prefers reduced motion."
 msgstr ""
 
-#: includes/class-meta.php:1131
+#: includes/class-meta.php:1180
+msgid "Whether a notification bar lies over the page or moves it out of the way. Applies only to a bar pinned to the top or the bottom; anything else is stored as overlay."
+msgstr ""
+
+#: includes/class-meta.php:1198
 msgid "Version of the stored popup data shape. Managed by popkit; migrations compare against it on load."
 msgstr ""
 
@@ -715,12 +779,12 @@ msgstr ""
 msgid "Single item: Popup"
 msgstr ""
 
-#: includes/class-renderer.php:405
+#: includes/class-renderer.php:421
 msgctxt "button that dismisses a popup"
 msgid "Close"
 msgstr ""
 
-#: includes/class-renderer.php:691
+#: includes/class-renderer.php:785
 msgctxt "accessible name for a popup with no heading and no title"
 msgid "Popup"
 msgstr ""
@@ -765,80 +829,88 @@ msgstr ""
 msgid "Sorry, you are not allowed to read the popkit condition and trigger registry."
 msgstr ""
 
-#: includes/class-rest-schema.php:245
+#: includes/class-rest-schema.php:246
 msgid "Every registered popkit condition and trigger, and the controls the editor renders them with."
 msgstr ""
 
-#: includes/class-rest-schema.php:249
+#: includes/class-rest-schema.php:250
 msgid "Registered conditions, keyed by condition key, in registration order."
 msgstr ""
 
-#: includes/class-rest-schema.php:255
+#: includes/class-rest-schema.php:256
 msgid "Registered triggers, keyed by trigger key, in registration order."
 msgstr ""
 
-#: includes/class-rest-schema.php:261
+#: includes/class-rest-schema.php:262
 msgid "Every control name the editor must be able to render. A field schema may name only these."
 msgstr ""
 
-#: includes/class-rest-schema.php:286
+#: includes/class-rest-schema.php:280
+msgid "Human-readable names for the values popkit itself defines: layouts, themes, sizes, positions, animations, appearance scales, frequency modes and schedule timezones."
+msgstr ""
+
+#: includes/class-rest-schema.php:302
 msgid "Registry key. Stored verbatim as a rule type."
 msgstr ""
 
-#: includes/class-rest-schema.php:290
+#: includes/class-rest-schema.php:306
 msgid "Where the condition is decided: on the server, or in the visitor browser."
 msgstr ""
 
-#: includes/class-rest-schema.php:295
+#: includes/class-rest-schema.php:311
 msgid "Editor group the condition is presented under."
 msgstr ""
 
-#: includes/class-rest-schema.php:300
-#: includes/class-rest-schema.php:329
+#: includes/class-rest-schema.php:316
+#: includes/class-rest-schema.php:345
 msgid "Translated, human-readable name."
 msgstr ""
 
-#: includes/class-rest-schema.php:325
+#: includes/class-rest-schema.php:341
 msgid "Registry key. Stored verbatim as a trigger config type."
 msgstr ""
 
-#: includes/class-rest-schema.php:356
+#: includes/class-rest-schema.php:372
 msgid "Field name to field schema, in the order the editor renders the controls."
 msgstr ""
 
-#: includes/class-rest-schema.php:362
+#: includes/class-rest-schema.php:378
 msgid "Value type. Sanitization is derived from this declaration."
 msgstr ""
 
-#: includes/class-rest-schema.php:367
+#: includes/class-rest-schema.php:383
 msgid "Item type of an array field. Present only when the type is array."
 msgstr ""
 
-#: includes/class-rest-schema.php:372
+#: includes/class-rest-schema.php:388
 msgid "Permitted values of an enum field. Present only when the type is enum."
 msgstr ""
 
-#: includes/class-rest-schema.php:386
+#: includes/class-rest-schema.php:392
+msgid "Text the editor shows in place of each permitted value, keyed by that value. Present only when the registration declared it; without it a value labels itself."
+msgstr ""
+
+#: includes/class-rest-schema.php:407
 msgid "Default value, matching the declared type. Null means no default."
 msgstr ""
 
-#: includes/class-rest-schema.php:390
+#: includes/class-rest-schema.php:411
 msgid "Translated control label. Never empty."
 msgstr ""
 
-#: includes/class-rest-schema.php:394
+#: includes/class-rest-schema.php:415
 msgid "Control the editor renders this field with, from the shared control map."
 msgstr ""
 
-#: includes/class-rest-schema.php:399
+#: includes/class-rest-schema.php:420
 msgid "Inclusive lower bound. Numeric fields only."
 msgstr ""
 
-#: includes/class-rest-schema.php:403
+#: includes/class-rest-schema.php:424
 msgid "Inclusive upper bound. Numeric fields only."
 msgstr ""
 
-#: includes/class-rest-schema.php:416
+#: includes/class-rest-schema.php:437
 msgid "Maximum stored length. String fields only."
 msgstr ""
 
@@ -957,51 +1029,290 @@ msgstr ""
 msgid "A trigger is already registered under the key \"%s\". Trigger keys must be unique."
 msgstr ""
 
-#: includes/conditions/class-client-conditions.php:335
+#: includes/class-vocabulary.php:114
+msgid "Modal dialog"
+msgstr ""
+
+#: includes/class-vocabulary.php:115
+msgid "Notification bar"
+msgstr ""
+
+#: includes/class-vocabulary.php:128
+msgid "Inherit from the site"
+msgstr ""
+
+#: includes/class-vocabulary.php:129
+msgid "Light"
+msgstr ""
+
+#: includes/class-vocabulary.php:130
+msgid "Dark"
+msgstr ""
+
+#: includes/class-vocabulary.php:131
+msgid "Bordered"
+msgstr ""
+
+#: includes/class-vocabulary.php:144
+#: includes/class-vocabulary.php:268
+#: includes/class-vocabulary.php:276
+msgid "Small"
+msgstr ""
+
+#: includes/class-vocabulary.php:145
+#: includes/class-vocabulary.php:249
+#: includes/class-vocabulary.php:269
+#: includes/class-vocabulary.php:277
+msgid "Medium"
+msgstr ""
+
+#: includes/class-vocabulary.php:146
+#: includes/class-vocabulary.php:270
+#: includes/class-vocabulary.php:278
+msgid "Large"
+msgstr ""
+
+#: includes/class-vocabulary.php:147
+msgid "Full width"
+msgstr ""
+
+#: includes/class-vocabulary.php:167
+msgid "Centered"
+msgstr ""
+
+#: includes/class-vocabulary.php:168
+msgid "Near the top"
+msgstr ""
+
+#: includes/class-vocabulary.php:171
+msgid "Top of the page"
+msgstr ""
+
+#: includes/class-vocabulary.php:172
+msgid "Bottom of the page"
+msgstr ""
+
+#: includes/class-vocabulary.php:173
+msgid "Lower third of the screen"
+msgstr ""
+
+#: includes/class-vocabulary.php:191
+msgid "Modal positions"
+msgstr ""
+
+#: includes/class-vocabulary.php:192
+msgid "Notification bar positions"
+msgstr ""
+
+#: includes/class-vocabulary.php:205
+#: includes/class-vocabulary.php:274
+msgid "None"
+msgstr ""
+
+#: includes/class-vocabulary.php:206
+msgid "Fade in"
+msgstr ""
+
+#: includes/class-vocabulary.php:207
+msgid "Slide in"
+msgstr ""
+
+#: includes/class-vocabulary.php:225
+msgid "Lie over the page"
+msgstr ""
+
+#: includes/class-vocabulary.php:226
+msgid "Move the page out of the way"
+msgstr ""
+
+#: includes/class-vocabulary.php:246
+#: includes/class-vocabulary.php:253
+#: includes/class-vocabulary.php:273
+msgid "Theme default"
+msgstr ""
+
+#: includes/class-vocabulary.php:247
+msgid "No border"
+msgstr ""
+
+#: includes/class-vocabulary.php:248
+msgid "Thin"
+msgstr ""
+
+#: includes/class-vocabulary.php:250
+msgid "Thick"
+msgstr ""
+
+#: includes/class-vocabulary.php:254
+msgid "Square corners"
+msgstr ""
+
+#: includes/class-vocabulary.php:255
+msgid "Slightly rounded"
+msgstr ""
+
+#: includes/class-vocabulary.php:256
+msgid "Rounded"
+msgstr ""
+
+#: includes/class-vocabulary.php:257
+msgid "Very rounded"
+msgstr ""
+
+#: includes/class-vocabulary.php:260
+#: includes/class-vocabulary.php:267
+msgid "Follow the page"
+msgstr ""
+
+#: includes/class-vocabulary.php:261
+msgid "System font"
+msgstr ""
+
+#: includes/class-vocabulary.php:262
+msgid "Serif"
+msgstr ""
+
+#: includes/class-vocabulary.php:263
+msgid "Sans serif"
+msgstr ""
+
+#: includes/class-vocabulary.php:264
+msgid "Monospace"
+msgstr ""
+
+#: includes/class-vocabulary.php:275
+msgid "Extra small"
+msgstr ""
+
+#: includes/class-vocabulary.php:279
+msgid "Extra large"
+msgstr ""
+
+#: includes/class-vocabulary.php:298
+msgid "Background"
+msgstr ""
+
+#: includes/class-vocabulary.php:299
+msgid "Text"
+msgstr ""
+
+#: includes/class-vocabulary.php:300
+msgid "Links"
+msgstr ""
+
+#: includes/class-vocabulary.php:301
+msgid "Border"
+msgstr ""
+
+#: includes/class-vocabulary.php:318
+msgid "Every time they are eligible"
+msgstr ""
+
+#: includes/class-vocabulary.php:319
+msgid "Once per browsing session"
+msgstr ""
+
+#: includes/class-vocabulary.php:320
+msgid "Once every few days, set below"
+msgstr ""
+
+#: includes/class-vocabulary.php:321
+msgid "Once, and never again"
+msgstr ""
+
+#: includes/class-vocabulary.php:334
+msgid "Never show it to them again"
+msgstr ""
+
+#: includes/class-vocabulary.php:335
+msgid "Keep applying the setting above"
+msgstr ""
+
+#: includes/class-vocabulary.php:348
+msgid "The site’s timezone"
+msgstr ""
+
+#: includes/class-vocabulary.php:349
+msgid "Each visitor’s own timezone"
+msgstr ""
+
+#: includes/class-vocabulary.php:372
+msgid "Is exactly"
+msgstr ""
+
+#: includes/class-vocabulary.php:373
+msgid "Starts with"
+msgstr ""
+
+#: includes/class-vocabulary.php:374
+msgid "Contains"
+msgstr ""
+
+#: includes/class-vocabulary.php:375
+msgid "Matches a wildcard pattern"
+msgstr ""
+
+#: includes/conditions/class-client-conditions.php:336
 msgid "Device width"
 msgstr ""
 
-#: includes/conditions/class-client-conditions.php:340
+#: includes/conditions/class-client-conditions.php:341
 msgid "Widest viewport that matches, in CSS pixels"
 msgstr ""
 
-#: includes/conditions/class-client-conditions.php:373
+#: includes/conditions/class-client-conditions.php:374
 msgid "Login state"
 msgstr ""
 
-#: includes/conditions/class-client-conditions.php:379
+#: includes/conditions/class-client-conditions.php:380
+msgid "Signed in"
+msgstr ""
+
+#: includes/conditions/class-client-conditions.php:381
+msgid "Signed out"
+msgstr ""
+
+#: includes/conditions/class-client-conditions.php:384
 msgid "Whether the visitor is signed in"
 msgstr ""
 
-#: includes/conditions/class-client-conditions.php:412
+#: includes/conditions/class-client-conditions.php:417
 msgid "Referrer"
 msgstr ""
 
-#: includes/conditions/class-client-conditions.php:418
+#: includes/conditions/class-client-conditions.php:424
 msgid "How the referrer is compared"
 msgstr ""
 
-#: includes/conditions/class-client-conditions.php:424
+#: includes/conditions/class-client-conditions.php:430
 msgid "Referrer to match, as host and path. Use \"starts with\" for a bare host name, because a referrer with no path ends in a slash."
 msgstr ""
 
-#: includes/conditions/class-client-conditions.php:456
+#: includes/conditions/class-client-conditions.php:462
 msgid "Campaign parameter"
 msgstr ""
 
-#: includes/conditions/class-client-conditions.php:461
+#: includes/conditions/class-client-conditions.php:467
 msgid "Query parameter name, such as utm_campaign"
 msgstr ""
 
-#: includes/conditions/class-client-conditions.php:468
+#: includes/conditions/class-client-conditions.php:474
 msgid "Value the parameter must hold, matched exactly"
 msgstr ""
 
-#: includes/conditions/class-client-conditions.php:499
+#: includes/conditions/class-client-conditions.php:505
 msgid "Visit history"
 msgstr ""
 
-#: includes/conditions/class-client-conditions.php:505
+#: includes/conditions/class-client-conditions.php:511
+msgid "First-time visitor"
+msgstr ""
+
+#: includes/conditions/class-client-conditions.php:512
+msgid "Returning visitor"
+msgstr ""
+
+#: includes/conditions/class-client-conditions.php:515
 msgid "Whether this is the visitor's first visit"
 msgstr ""
 
@@ -1041,23 +1352,23 @@ msgstr ""
 msgid "404 page"
 msgstr ""
 
-#: includes/conditions/class-url-conditions.php:266
+#: includes/conditions/class-url-conditions.php:267
 msgid "Page template"
 msgstr ""
 
-#: includes/conditions/class-url-conditions.php:272
+#: includes/conditions/class-url-conditions.php:273
 msgid "Page templates to match, as the theme names them. Use \"default\" for a page with no template assigned."
 msgstr ""
 
-#: includes/conditions/class-url-conditions.php:301
+#: includes/conditions/class-url-conditions.php:302
 msgid "URL path"
 msgstr ""
 
-#: includes/conditions/class-url-conditions.php:307
+#: includes/conditions/class-url-conditions.php:309
 msgid "How the path is compared"
 msgstr ""
 
-#: includes/conditions/class-url-conditions.php:313
+#: includes/conditions/class-url-conditions.php:315
 msgid "Path to match, beginning with a slash. The query string and fragment are ignored."
 msgstr ""
 
@@ -1090,35 +1401,35 @@ msgid "Deep link"
 msgstr ""
 
 #. translators: 1: minimum required PHP version, 2: PHP version currently in use.
-#: popkit.php:65
+#: popkit.php:78
 #, php-format
 msgid "popkit requires PHP %1$s or newer. This site is running PHP %2$s, so the plugin has not been loaded."
 msgstr ""
 
-#: src/editor/controls.js:490
+#: src/editor/controls.js:511
 msgid "Loading post types…"
 msgstr ""
 
-#: src/editor/controls.js:523
+#: src/editor/controls.js:544
 msgid "Loading taxonomies…"
 msgstr ""
 
-#: src/editor/controls.js:610
+#: src/editor/controls.js:681
 msgid "Use * to match any run of characters and ? to match exactly one. No other characters are special."
 msgstr ""
 
 #. translators: %s: the selected match mode, such as "prefix".
-#: src/editor/controls.js:616
+#: src/editor/controls.js:687
 #, js-format
 msgid "Compared using the “%s” mode. The query string and fragment are ignored."
 msgstr ""
 
-#: src/editor/controls.js:620
+#: src/editor/controls.js:691
 msgid "exact"
 msgstr ""
 
 #. translators: %s: the control name a field schema asked for.
-#: src/editor/controls.js:701
+#: src/editor/controls.js:773
 #, js-format
 msgid "This field asks for a “%s” control, which this version of popkit does not have. The stored value is shown as saved and is left unchanged."
 msgstr ""
@@ -1131,381 +1442,222 @@ msgstr ""
 msgid "Popup triggers"
 msgstr ""
 
-#: src/editor/index.js:193
+#: src/editor/index.js:195
 msgid "Popup schedule"
 msgstr ""
 
-#: src/editor/index.js:212
+#: src/editor/index.js:220
 msgid "Popup frequency"
 msgstr ""
 
-#: src/editor/index.js:231
+#: src/editor/index.js:245
 msgid "Popup appearance"
 msgstr ""
 
-#: src/editor/index.js:270
-#: src/editor/index.js:282
+#: src/editor/index.js:288
+#: src/editor/index.js:300
 msgid "Popup settings"
 msgstr ""
 
-#: src/editor/index.js:286
+#: src/editor/index.js:304
 msgid "The list of available conditions and triggers could not be loaded, so the popup settings cannot be edited. Everything already saved is left untouched. Reload the screen to try again."
 msgstr ""
 
-#: src/editor/panels/conditions.js:62
+#: src/editor/panels/conditions.js:63
 msgid "Content"
 msgstr ""
 
-#: src/editor/panels/conditions.js:66
+#: src/editor/panels/conditions.js:67
 msgid "Visitor"
 msgstr ""
 
 #. translators: %s: the stored condition type key.
-#: src/editor/panels/conditions.js:123
+#: src/editor/panels/conditions.js:124
 #, js-format
 msgid "“%s” is not available on this site. This rule cannot be evaluated, so the popup will not display to anyone while it stays unresolvable. Its settings are shown below exactly as stored and are preserved when you save."
 msgstr ""
 
-#: src/editor/panels/conditions.js:133
+#: src/editor/panels/conditions.js:134
 msgid "Stored as: does not match"
 msgstr ""
 
-#: src/editor/panels/conditions.js:134
+#: src/editor/panels/conditions.js:135
 msgid "Stored as: matches"
 msgstr ""
 
-#: src/editor/panels/conditions.js:147
-#: src/editor/panels/conditions.js:223
+#: src/editor/panels/conditions.js:148
+#: src/editor/panels/conditions.js:224
 msgid "Remove this rule"
 msgstr ""
 
-#: src/editor/panels/conditions.js:192
+#: src/editor/panels/conditions.js:193
 msgid "Invert this rule"
 msgstr ""
 
-#: src/editor/panels/conditions.js:195
+#: src/editor/panels/conditions.js:196
 msgid "Matches when the condition is false."
 msgstr ""
 
-#: src/editor/panels/conditions.js:196
+#: src/editor/panels/conditions.js:197
 msgid "Matches when the condition is true."
 msgstr ""
 
-#: src/editor/panels/conditions.js:265
+#: src/editor/panels/conditions.js:266
 msgid "No conditions are registered on this site, so targeting cannot be edited. Any rules already saved are left untouched."
 msgstr ""
 
-#: src/editor/panels/conditions.js:277
-msgid "No targeting rules. This popup is eligible on every page."
+#: src/editor/panels/conditions.js:326
+msgid "This popup is eligible on every page, subject to its triggers, schedule and frequency."
 msgstr ""
 
 #. translators: %d: the group's position in the list, starting at 1.
-#: src/editor/panels/conditions.js:293
+#: src/editor/panels/conditions.js:342
 #, js-format
 msgid "Targeting group %d"
 msgstr ""
 
-#: src/editor/panels/conditions.js:299
+#: src/editor/panels/conditions.js:348
 msgid "These rules contradict each other, so this group can never match. Rules in a group must all be true at once; put alternatives in separate groups."
 msgstr ""
 
-#: src/editor/panels/conditions.js:310
+#: src/editor/panels/conditions.js:359
 msgctxt "joins two targeting rules that must both match"
 msgid "and"
 msgstr ""
 
-#: src/editor/panels/conditions.js:373
+#: src/editor/panels/conditions.js:422
 msgid "The popup shows when any one group matches."
 msgstr ""
 
-#: src/editor/panels/display.js:78
-#: src/editor/panels/display.js:89
-msgid "Theme default"
-msgstr ""
-
-#: src/editor/panels/display.js:79
-#: src/editor/panels/display.js:271
-msgid "None"
-msgstr ""
-
-#: src/editor/panels/display.js:80
-msgid "Thin"
-msgstr ""
-
-#: src/editor/panels/display.js:81
-#: src/editor/panels/display.js:113
-#: src/editor/panels/display.js:199
-msgid "Medium"
-msgstr ""
-
-#: src/editor/panels/display.js:82
-msgid "Thick"
-msgstr ""
-
-#: src/editor/panels/display.js:90
-msgid "Square"
-msgstr ""
-
-#: src/editor/panels/display.js:91
-msgid "Slightly rounded"
-msgstr ""
-
-#: src/editor/panels/display.js:92
-msgid "Rounded"
-msgstr ""
-
-#: src/editor/panels/display.js:93
-msgid "Very rounded"
-msgstr ""
-
-#: src/editor/panels/display.js:100
-#: src/editor/panels/display.js:111
-msgid "Follow the page"
-msgstr ""
-
-#: src/editor/panels/display.js:101
-msgid "System"
-msgstr ""
-
-#: src/editor/panels/display.js:102
-msgid "Serif"
-msgstr ""
-
-#: src/editor/panels/display.js:103
-msgid "Sans serif"
-msgstr ""
-
-#: src/editor/panels/display.js:104
-msgid "Monospace"
-msgstr ""
-
-#: src/editor/panels/display.js:112
-#: src/editor/panels/display.js:198
-msgid "Small"
-msgstr ""
-
-#: src/editor/panels/display.js:114
-#: src/editor/panels/display.js:200
-msgid "Large"
-msgstr ""
-
-#: src/editor/panels/display.js:126
-msgid "Centered"
-msgstr ""
-
-#: src/editor/panels/display.js:127
-msgid "Near the top"
-msgstr ""
-
-#: src/editor/panels/display.js:130
-msgid "Top of the page"
-msgstr ""
-
-#: src/editor/panels/display.js:131
-msgid "Bottom of the page"
-msgstr ""
-
-#: src/editor/panels/display.js:132
-msgid "Lower third"
-msgstr ""
-
-#: src/editor/panels/display.js:157
-msgid "Modal dialog"
-msgstr ""
-
-#: src/editor/panels/display.js:158
-msgid "Inline banner"
-msgstr ""
-
-#: src/editor/panels/display.js:183
-msgid "Inherit from the site"
-msgstr ""
-
-#: src/editor/panels/display.js:185
-msgid "Light"
-msgstr ""
-
-#: src/editor/panels/display.js:186
-msgid "Dark"
-msgstr ""
-
-#: src/editor/panels/display.js:187
-msgid "Bordered"
-msgstr ""
-
-#: src/editor/panels/display.js:201
-msgid "Full width"
-msgstr ""
-
-#: src/editor/panels/display.js:221
+#: src/editor/panels/display.js:205
 msgid "Dim the page behind it"
 msgstr ""
 
-#: src/editor/panels/display.js:239
+#: src/editor/panels/display.js:223
 msgid "Close when the dimmed area is clicked"
 msgstr ""
 
-#: src/editor/panels/display.js:243
+#: src/editor/panels/display.js:227
 msgid "An extra way to dismiss the popup. The close button is always shown regardless."
 msgstr ""
 
-#: src/editor/panels/display.js:265
+#: src/editor/panels/display.js:249
 msgid "Any animation becomes none for visitors who ask for reduced motion."
 msgstr ""
 
-#: src/editor/panels/display.js:272
-msgid "Fade"
+#: src/editor/panels/display.js:261
+msgid "Leave a color unset to keep the theme’s own."
 msgstr ""
 
-#: src/editor/panels/display.js:273
-msgid "Slide"
-msgstr ""
-
-#: src/editor/panels/display.js:286
-msgid "A hex value such as #ffffff. Leave blank to keep the theme’s own color."
-msgstr ""
-
-#: src/editor/panels/display.js:312
+#: src/editor/panels/display.js:293
 msgid "Check the contrast between your background and text colors before publishing. The shipped themes are measured against WCAG AA; a pair you choose is not."
 msgstr ""
 
-#: src/editor/panels/frequency.js:41
-msgid "Every time it is eligible"
+#: src/editor/panels/frequency.js:74
+msgid "Opens on every page view as soon as the page loads, like a sticky bar. Triggers and the limits below are ignored; targeting and schedule still apply."
 msgstr ""
 
-#: src/editor/panels/frequency.js:42
-msgid "Once per session"
-msgstr ""
-
-#: src/editor/panels/frequency.js:45
-msgid "Once every so many days"
-msgstr ""
-
-#: src/editor/panels/frequency.js:47
-msgid "Once, ever"
-msgstr ""
-
-#: src/editor/panels/frequency.js:58
-msgid "Never show it to them again"
-msgstr ""
-
-#: src/editor/panels/frequency.js:62
-msgid "Keep showing it under the rule above"
-msgstr ""
-
-#: src/editor/panels/frequency.js:79
-msgid "Days between showings"
-msgstr ""
-
-#: src/editor/panels/frequency.js:98
+#: src/editor/panels/frequency.js:89
 msgid "Show this popup"
 msgstr ""
 
-#: src/editor/panels/frequency.js:117
+#: src/editor/panels/frequency.js:110
 msgid "After someone converts"
 msgstr ""
 
-#: src/editor/panels/frequency.js:118
+#: src/editor/panels/frequency.js:111
 msgid "A conversion is recorded when the visitor completes the popup’s purpose rather than merely closing it."
 msgstr ""
 
-#: src/editor/panels/schedule.js:57
+#: src/editor/panels/schedule.js:58
 msgid "Monday"
 msgstr ""
 
-#: src/editor/panels/schedule.js:58
+#: src/editor/panels/schedule.js:59
 msgid "Tuesday"
 msgstr ""
 
-#: src/editor/panels/schedule.js:59
+#: src/editor/panels/schedule.js:60
 msgid "Wednesday"
 msgstr ""
 
-#: src/editor/panels/schedule.js:60
+#: src/editor/panels/schedule.js:61
 msgid "Thursday"
 msgstr ""
 
-#: src/editor/panels/schedule.js:61
+#: src/editor/panels/schedule.js:62
 msgid "Friday"
 msgstr ""
 
-#: src/editor/panels/schedule.js:62
+#: src/editor/panels/schedule.js:63
 msgid "Saturday"
 msgstr ""
 
-#: src/editor/panels/schedule.js:63
+#: src/editor/panels/schedule.js:64
 msgid "Sunday"
 msgstr ""
 
-#: src/editor/panels/schedule.js:109
+#: src/editor/panels/schedule.js:111
 msgid "Limit when this popup runs"
 msgstr ""
 
-#: src/editor/panels/schedule.js:110
+#: src/editor/panels/schedule.js:112
 msgid "When off, the popup is eligible at any time and the settings below are ignored."
 msgstr ""
 
-#: src/editor/panels/schedule.js:123
+#: src/editor/panels/schedule.js:125
 msgid "Whose clock decides"
 msgstr ""
 
-#: src/editor/panels/schedule.js:127
-msgid "The site’s timezone"
-msgstr ""
-
-#: src/editor/panels/schedule.js:131
-msgid "The visitor’s own timezone"
-msgstr ""
-
-#: src/editor/panels/schedule.js:146
+#: src/editor/panels/schedule.js:136
 msgid "Starts"
 msgstr ""
 
-#: src/editor/panels/schedule.js:161
+#: src/editor/panels/schedule.js:151
 msgid "Clear start date"
 msgstr ""
 
-#: src/editor/panels/schedule.js:167
+#: src/editor/panels/schedule.js:157
 msgid "Ends"
 msgstr ""
 
-#: src/editor/panels/schedule.js:178
+#: src/editor/panels/schedule.js:168
 msgid "Clear end date"
 msgstr ""
 
-#: src/editor/panels/schedule.js:182
+#: src/editor/panels/schedule.js:172
 msgid "Days of the week"
 msgstr ""
 
-#: src/editor/panels/schedule.js:184
+#: src/editor/panels/schedule.js:174
 msgid "Leave every day unchecked to run on all of them."
 msgstr ""
 
-#: src/editor/panels/schedule.js:212
+#: src/editor/panels/schedule.js:202
 msgid "Times of day"
 msgstr ""
 
-#: src/editor/panels/schedule.js:214
+#: src/editor/panels/schedule.js:204
 msgid "Leave empty to run all day. A window whose end is earlier than its start crosses midnight and belongs to the day it began on — 22:00 to 02:00 on Monday runs until Tuesday at 01:59, and does not make Tuesday’s own early hours active."
 msgstr ""
 
-#: src/editor/panels/schedule.js:229
+#: src/editor/panels/schedule.js:219
 msgid "From"
 msgstr ""
 
-#: src/editor/panels/schedule.js:246
+#: src/editor/panels/schedule.js:236
 msgid "To"
 msgstr ""
 
-#: src/editor/panels/schedule.js:266
+#: src/editor/panels/schedule.js:256
 msgid "This window crosses midnight and belongs to the day it starts on."
 msgstr ""
 
-#: src/editor/panels/schedule.js:284
+#: src/editor/panels/schedule.js:274
 msgid "Remove window"
 msgstr ""
 
-#: src/editor/panels/schedule.js:301
+#: src/editor/panels/schedule.js:291
 msgid "Add time window"
 msgstr ""
 

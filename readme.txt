@@ -4,7 +4,7 @@ Tags: popup, modal, accessibility, banner, newsletter
 Requires at least: 6.5
 Tested up to: 7.0
 Requires PHP: 8.1
-Stable tag: 0.3.0
+Stable tag: 0.3.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -393,6 +393,14 @@ and the block editor's own checks cover the content.
 
 == Changelog ==
 
+= 0.3.1 =
+* Fixed: in the classic editor, saving a rule could lose the chosen condition's
+  value, such as a URL path, when another condition in the form had a field with
+  the same name.
+* Fixed: schedule start and end dates set in the classic editor were not saved.
+  They are now read in the site's timezone and stored in UTC, as the block
+  editor does.
+
 = 0.3.0 =
 * Added an **Always show** setting. A popup with it turned on opens on every page
   view as soon as the page loads, ignoring its triggers and how-often limits, so
@@ -445,6 +453,10 @@ and the block editor's own checks cover the content.
 * Initial release.
 
 == Upgrade Notice ==
+
+= 0.3.1 =
+Fixes two classic editor bugs: a rule's URL path or other condition value could
+be lost on save, and schedule start and end dates were not saved.
 
 = 0.3.0 =
 Adds an Always show setting for sitewide sticky bars, lets a bar and a modal show

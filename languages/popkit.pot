@@ -2,14 +2,14 @@
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: PopKit 0.3.0\n"
+"Project-Id-Version: PopKit 0.3.1\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/popkit\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-24T15:58:51+00:00\n"
+"POT-Creation-Date: 2026-12-01T16:23:13+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: popkit\n"
@@ -125,148 +125,148 @@ msgstr ""
 msgid "Invert this rule (match when it does not apply)"
 msgstr ""
 
-#: includes/class-classic-editor.php:453
+#: includes/class-classic-editor.php:459
 msgid "Remove rule"
 msgstr ""
 
-#: includes/class-classic-editor.php:498
+#: includes/class-classic-editor.php:504
 msgid "Triggers"
 msgstr ""
 
-#: includes/class-classic-editor.php:499
+#: includes/class-classic-editor.php:505
 msgid "The first trigger to fire opens the popup; the rest are torn down."
 msgstr ""
 
-#: includes/class-classic-editor.php:542
+#: includes/class-classic-editor.php:548
 msgid "Schedule"
 msgstr ""
 
-#: includes/class-classic-editor.php:550
+#: includes/class-classic-editor.php:556
 msgid "Only show between a start and end date"
 msgstr ""
 
-#: includes/class-classic-editor.php:561
+#: includes/class-classic-editor.php:567
 msgid "Start"
 msgstr ""
 
-#: includes/class-classic-editor.php:572
+#: includes/class-classic-editor.php:578
 msgid "End"
 msgstr ""
 
-#: includes/class-classic-editor.php:585
+#: includes/class-classic-editor.php:591
 msgid "Interpret those times in"
 msgstr ""
 
-#: includes/class-classic-editor.php:603
+#: includes/class-classic-editor.php:609
 msgid "Frequency"
 msgstr ""
 
-#: includes/class-classic-editor.php:611
+#: includes/class-classic-editor.php:617
 #: src/editor/panels/frequency.js:73
 msgid "Always show"
 msgstr ""
 
-#: includes/class-classic-editor.php:612
+#: includes/class-classic-editor.php:618
 msgid "Opens on every page view as soon as the page loads, like a sticky bar. The triggers above and the limits below are ignored; where it shows and the schedule still apply. Visitors can still close it for the page they are on."
 msgstr ""
 
-#: includes/class-classic-editor.php:625
+#: includes/class-classic-editor.php:631
 msgid "How often a visitor may see this popup"
 msgstr ""
 
-#: includes/class-classic-editor.php:637
+#: includes/class-classic-editor.php:643
 #: src/editor/panels/frequency.js:53
 msgid "Days between showings"
 msgstr ""
 
-#: includes/class-classic-editor.php:638
+#: includes/class-classic-editor.php:644
 msgid "Used only by the “once every few days” mode above."
 msgstr ""
 
-#: includes/class-classic-editor.php:651
+#: includes/class-classic-editor.php:657
 msgid "After the visitor completes the popup"
 msgstr ""
 
-#: includes/class-classic-editor.php:675
+#: includes/class-classic-editor.php:681
 #: src/editor/panels/display.js:137
 msgid "Layout"
 msgstr ""
 
-#: includes/class-classic-editor.php:680
+#: includes/class-classic-editor.php:686
 #: src/editor/panels/display.js:158
 msgid "Theme"
 msgstr ""
 
-#: includes/class-classic-editor.php:685
+#: includes/class-classic-editor.php:691
 #: src/editor/panels/display.js:167
 msgid "Size"
 msgstr ""
 
-#: includes/class-classic-editor.php:690
+#: includes/class-classic-editor.php:696
 #: src/editor/panels/display.js:248
 msgid "Animation"
 msgstr ""
 
-#: includes/class-classic-editor.php:710
+#: includes/class-classic-editor.php:716
 msgid "Dim the page behind a modal"
 msgstr ""
 
-#: includes/class-classic-editor.php:711
+#: includes/class-classic-editor.php:717
 msgid "Clicking the dimmed area closes the popup"
 msgstr ""
 
-#: includes/class-classic-editor.php:729
+#: includes/class-classic-editor.php:735
 msgid "The close button is always rendered and cannot be turned off. An overlay click and the Escape key are additional ways to dismiss a popup, never the only ones."
 msgstr ""
 
-#: includes/class-classic-editor.php:764
+#: includes/class-classic-editor.php:770
 #: src/editor/panels/display.js:176
 msgid "Position"
 msgstr ""
 
-#: includes/class-classic-editor.php:843
+#: includes/class-classic-editor.php:849
 #: src/editor/panels/display.js:188
 msgid "Effect on the page"
 msgstr ""
 
-#: includes/class-classic-editor.php:844
+#: includes/class-classic-editor.php:850
 #: src/editor/panels/display.js:189
 msgid "Moving the page reserves room for the bar so it covers nothing. A theme’s own fixed header stays where it is either way."
 msgstr ""
 
-#: includes/class-classic-editor.php:874
+#: includes/class-classic-editor.php:880
 msgid "Customize this popup"
 msgstr ""
 
-#: includes/class-classic-editor.php:876
+#: includes/class-classic-editor.php:882
 msgid "Leave a color blank to keep the theme’s own. Check the contrast between your background and text colors before publishing — the shipped themes are measured, a custom pair is not."
 msgstr ""
 
-#: includes/class-classic-editor.php:888
+#: includes/class-classic-editor.php:894
 msgid "Blank keeps the theme’s own."
 msgstr ""
 
-#: includes/class-classic-editor.php:895
+#: includes/class-classic-editor.php:901
 #: src/editor/panels/display.js:72
 msgid "Border width"
 msgstr ""
 
-#: includes/class-classic-editor.php:896
+#: includes/class-classic-editor.php:902
 #: src/editor/panels/display.js:73
 msgid "Corner rounding"
 msgstr ""
 
-#: includes/class-classic-editor.php:897
+#: includes/class-classic-editor.php:903
 #: src/editor/panels/display.js:74
 msgid "Font"
 msgstr ""
 
-#: includes/class-classic-editor.php:898
+#: includes/class-classic-editor.php:904
 #: src/editor/panels/display.js:75
 msgid "Text size"
 msgstr ""
 
-#: includes/class-classic-editor.php:899
+#: includes/class-classic-editor.php:905
 #: src/editor/panels/display.js:76
 msgid "Inner spacing"
 msgstr ""

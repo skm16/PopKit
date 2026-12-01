@@ -1,6 +1,6 @@
 {
 	"name": "popkit",
-	"version": "0.3.0",
+	"version": "0.3.1",
 	"private": true,
 	"license": "(GPL-2.0-or-later OR MIT)",
 	"description": "An accessible, lean WordPress popup plugin. Modals and inline banners, cache-safe by construction.",

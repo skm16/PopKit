@@ -437,9 +437,15 @@ final class Classic_Editor {
 
 			echo '<div class="popkit-rule__values" data-popkit-values="' . esc_attr( (string) $key ) . '"' . ( $active ? '' : ' hidden' ) . '>';
 
+			/*
+			 * Namespaced by condition. Every condition's fields are in the form at
+			 * once, hidden but still submitted, and several share names such as
+			 * `value` and `match` — flat names let a later condition's blank field
+			 * overwrite the chosen one's, which is how a URL path was lost on save.
+			 */
 			foreach ( $fields as $field => $field_schema ) {
 				Classic_Fields::render(
-					$base . '[values][' . $field . ']',
+					$base . '[values][' . $key . '][' . $field . ']',
 					$id_base . '-' . $key . '-' . $field,
 					(array) $field_schema,
 					$active && array_key_exists( $field, $values ) ? $values[ $field ] : null
@@ -560,7 +566,7 @@ final class Classic_Editor {
 				'control' => 'date-time',
 				'label'   => __( 'Start', 'popkit' ),
 			),
-			$schedule['start'] ?? ''
+			self::local_from_utc( $schedule['start'] ?? null )
 		);
 
 		Classic_Fields::render(
@@ -571,7 +577,7 @@ final class Classic_Editor {
 				'control' => 'date-time',
 				'label'   => __( 'End', 'popkit' ),
 			),
-			$schedule['end'] ?? ''
+			self::local_from_utc( $schedule['end'] ?? null )
 		);
 
 		Classic_Fields::render(
@@ -1045,7 +1051,8 @@ final class Classic_Editor {
 				 * to be off — the exact loss the read-only treatment exists to stop.
 				 */
 				$condition = popkit_conditions()->get( $type );
-				$submitted = isset( $rule['values'] ) && is_array( $rule['values'] ) ? $rule['values'] : array();
+				// Only the chosen condition's fields; see render_rule() for why they are namespaced.
+				$submitted = isset( $rule['values'][ $type ] ) && is_array( $rule['values'][ $type ] ) ? $rule['values'][ $type ] : array();
 
 				if ( null === $condition ) {
 					$rules[] = array(
@@ -1153,10 +1160,62 @@ final class Classic_Editor {
 
 		$schedule['enabled']  = ! empty( $raw['enabled'] );
 		$schedule['timezone'] = isset( $raw['timezone'] ) ? (string) $raw['timezone'] : 'site';
-		$schedule['start']    = isset( $raw['start'] ) && '' !== $raw['start'] ? (string) $raw['start'] : null;
-		$schedule['end']      = isset( $raw['end'] ) && '' !== $raw['end'] ? (string) $raw['end'] : null;
+		$schedule['start']    = self::utc_from_local( $raw['start'] ?? null );
+		$schedule['end']      = self::utc_from_local( $raw['end'] ?? null );
 
 		return $schedule;
+	}
+
+	/**
+	 * Converts a `datetime-local` value, read in the site's timezone, to UTC.
+	 *
+	 * The browser submits `2026-11-30T09:00` — no seconds and no zone — which
+	 * `Meta::sanitize_datetime()` does not accept, so the bound was stored as
+	 * null and the field came back empty. `docs/data-model.md` stores `start` and
+	 * `end` as UTC instants.
+	 *
+	 * @since 0.3.1
+	 *
+	 * @param mixed $raw Submitted value.
+	 * @return string|null UTC timestamp, or null when blank or unreadable.
+	 */
+	private static function utc_from_local( $raw ): ?string {
+		if ( ! is_string( $raw ) || '' === trim( $raw ) ) {
+			return null;
+		}
+
+		// A browser omits seconds unless the input's step asks for them.
+		foreach ( array( '!Y-m-d\TH:i', '!Y-m-d\TH:i:s' ) as $format ) {
+			$date = \DateTimeImmutable::createFromFormat( $format, trim( $raw ), wp_timezone() );
+
+			if ( false !== $date ) {
+				return $date->setTimezone( new \DateTimeZone( 'UTC' ) )->format( 'Y-m-d\TH:i:s\Z' );
+			}
+		}
+
+		return null;
+	}
+
+	/**
+	 * Converts a stored UTC bound to a `datetime-local` value in the site's
+	 * timezone, the reverse of {@see self::utc_from_local()}. The input rejects a
+	 * value carrying a zone, so the stored form would render as an empty field.
+	 *
+	 * @since 0.3.1
+	 *
+	 * @param mixed $stored Stored bound.
+	 * @return string Local value, or an empty string.
+	 */
+	private static function local_from_utc( $stored ): string {
+		if ( ! is_string( $stored ) || '' === $stored ) {
+			return '';
+		}
+
+		try {
+			return ( new \DateTimeImmutable( $stored ) )->setTimezone( wp_timezone() )->format( 'Y-m-d\TH:i' );
+		} catch ( \Exception $e ) {
+			return '';
+		}
 	}
 
 	/**

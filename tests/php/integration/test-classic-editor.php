@@ -296,6 +296,11 @@ final class Test_Popkit_Classic_Editor extends WP_UnitTestCase {
 	/**
 	 * Targeting survives a round trip through the form.
 	 *
+	 * Posted the way the real form posts it: every condition's fields are in the
+	 * form at once, hidden but still submitted, so the blank `referrer` and `utm`
+	 * fields arrive alongside the chosen rule's. With flat field names the later
+	 * blank `value` overwrote the path, and it was stored empty.
+	 *
 	 * @return void
 	 */
 	public function test_targeting_saves_from_the_meta_box() {
@@ -309,8 +314,18 @@ final class Test_Popkit_Classic_Editor extends WP_UnitTestCase {
 									'type'   => 'url_path',
 									'negate' => '1',
 									'values' => array(
-										'match' => 'prefix',
-										'value' => '/pricing/',
+										'url_path' => array(
+											'match' => 'prefix',
+											'value' => '/pricing/',
+										),
+										'referrer' => array(
+											'match' => 'contains',
+											'value' => '',
+										),
+										'utm'      => array(
+											'param' => '',
+											'value' => '',
+										),
 									),
 								),
 							),
@@ -493,7 +508,39 @@ final class Test_Popkit_Classic_Editor extends WP_UnitTestCase {
 
 		$this->assertTrue( $stored['enabled'] );
 		$this->assertSame( 'visitor', $stored['timezone'] );
+		$this->assertSame( '2026-01-01T09:00:00Z', $stored['start'], 'A datetime-local value, which has no seconds, must be stored rather than dropped.' );
 		$this->assertNull( $stored['end'], 'No end bound is null, never an empty string.' );
+	}
+
+	/**
+	 * Schedule bounds are entered and shown in the site's timezone, and stored
+	 * in UTC.
+	 *
+	 * @return void
+	 */
+	public function test_a_schedule_bound_round_trips_through_the_site_timezone() {
+		update_option( 'timezone_string', 'America/Denver' );
+
+		$this->submit(
+			array(
+				'popkit_schedule' => array(
+					'enabled' => '1',
+					'start'   => '2026-01-01T09:00',
+				),
+			)
+		);
+
+		$this->assertSame(
+			'2026-01-01T16:00:00Z',
+			get_post_meta( $this->popup, Meta::SCHEDULE, true )['start'],
+			'09:00 in Denver in January is 16:00 UTC.'
+		);
+
+		$this->assertStringContainsString(
+			'value="2026-01-01T09:00"',
+			$this->render( 'render_behavior' ),
+			'The saved bound has to come back into its own field, in site time.'
+		);
 	}
 
 	/**
